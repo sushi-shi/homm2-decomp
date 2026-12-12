@@ -1,0 +1,56 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{47249157-C973-5E55-8506-C1D4F446A4A8}</ProjectGuid>
+    <Keyword>MakeFileProj</Keyword>
+    <ReadOnlyProject>true</ReadOnlyProject>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <Program>game</Program>
+    <TargetName>homm2</TargetName>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)..\build\vs\$(Configuration)\$(Program)\</OutDir>
+    <IntDir>$(ProjectDir)..\build\vs\obj\$(Program)\$(Configuration)\</IntDir>
+    <NMakeOutput>$(OutDir)$(TargetName).exe</NMakeOutput>
+    <LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory Condition="'$(HOMM2_DATA)' != ''">$(HOMM2_DATA)</LocalDebuggerWorkingDirectory>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <BuildCommand>wsl.exe --cd "$(ProjectDir).." --exec bash -lc</BuildCommand>
+    <BuildScript>nix develop .#homm2-windows -c bash vs/build.sh $(Program) $(Configuration)</BuildScript>
+    <NMakeBuildCommandLine>$(BuildCommand) "$(BuildScript) build"</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(BuildCommand) "$(BuildScript) rebuild"</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(BuildCommand) "$(BuildScript) clean"</NMakeCleanCommandLine>
+    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(ProjectDir)..\include;$(ProjectDir)..\.;$(ProjectDir)..\vendor\lua-5.3.3;$(ProjectDir)..\vendor\tinyxml2-7.1.0;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+    <AdditionalOptions>/std:c++20 /utf-8 $(AdditionalOptions)</AdditionalOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\**\*.cpp" />
+    <ClInclude Include="..\include\**\*.h" />
+    <ClInclude Include="..\src\**\*.h" />
+    <None Include="..\locales\*" />
+    <None Include="..\flake.nix" />
+    <None Include="..\CMakeLists.txt" />
+    <ClCompile Include="..\vendor\**\*.c" />
+    <ClCompile Include="..\vendor\**\*.cpp" />
+    <ClInclude Include="..\vendor\**\*.h" />
+    <None Include="build.sh" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
