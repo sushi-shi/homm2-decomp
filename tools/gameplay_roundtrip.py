@@ -47,6 +47,7 @@ def run(args: argparse.Namespace) -> None:
         "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy",
         "SDL_RENDER_DRIVER": "software", "HOMM2_DATA": str(output),
         "XDG_DATA_HOME": str(output / "state"),
+        "HOMM2_USER_DATA": str(saves.parent),
         "HOMM2_INPUT_REPLAY": str(replay), "HOMM2_SCREENSHOT_EVERY": "30",
         "ASAN_OPTIONS": "halt_on_error=1:detect_leaks=1",
         "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",

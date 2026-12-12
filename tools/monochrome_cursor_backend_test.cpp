@@ -1,4 +1,4 @@
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 #include <SDL3/SDL.h>
 
 #include <array>
@@ -58,6 +58,7 @@ extern "C" void __wrap_SDL_DestroyCursor(SDL_Cursor* cursor) {
 }
 
 int main() {
+    TestGame fixture;
     setenv("SDL_VIDEODRIVER", "dummy", 1);
     setenv("SDL_AUDIODRIVER", "dummy", 1);
     if (!platform::Startup()) return 1;

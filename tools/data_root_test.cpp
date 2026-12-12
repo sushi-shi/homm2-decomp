@@ -72,31 +72,47 @@ void ExpectArchive(platform::IFileSystem& files, const char* what) {
 
 int main() {
     const std::string program = platform::ConfiguredDirectory(SDL_GetBasePath());
-    Expect(!program.empty(), "program directory is known");
     const fs::path programPath = platform::HostPath(program);
-
-    // A player's folder: the program beside DATA, archives in uppercase.
-    Touch(programPath / "DATA" / "HEROES2.AGG");
-    Touch(programPath / "DATA" / "HEROES2X.AGG");
-
+    std::error_code error;
     const std::string stamp =
         std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
     const fs::path scratch =
-        fs::temp_directory_path() / platform::HostPath("homm2-data-root-тест-" + stamp);
+        fs::temp_directory_path(error) / platform::HostPath("homm2-data-root-тест-" + stamp);
+    if (error || !fs::create_directory(scratch, error)) {
+        std::fprintf(stderr, "Cannot create a private test directory\n");
+        return 1;
+    }
+    // Never open a player's archives for writing, even through a DATA symlink.
+    const fs::path data = programPath / "DATA";
+    if (!programPath.is_absolute() || !fs::create_directory(data, error)) {
+        std::fprintf(stderr, "Run this test in a writable folder without an existing DATA folder\n");
+        fs::remove(scratch, error);
+        return 1;
+    }
+    Touch(data / "HEROES2.AGG");
+
     const fs::path elsewhere = scratch / "elsewhere";
     // Another installation, below a non-ASCII name and spelled in lowercase.
     const fs::path other = scratch / platform::HostPath("Герои Might and Magic II");
     Touch(other / "data" / "heroes2.agg");
     Touch(other / "data" / "heroes2x.agg");
-    std::error_code error;
     fs::create_directories(elsewhere, error);
     const std::string otherText = platform::HostString(other);
 
     // Keep preferences out of the real user directory.
     const std::string state = platform::HostString(scratch / "state");
-    SetVariable("XDG_DATA_HOME", &state);
+    SetVariable("HOMM2_USER_DATA", &state);
     SetVariable("HOMM2_DATA", nullptr);
 
+    // A base-only installation beside the program must not hide a complete one.
+    fs::current_path(other, error);
+    {
+        auto files = platform::sdl3::CreateFileSystem();
+        ExpectRoot(*files, otherText, "complete game in the working directory");
+        ExpectArchive(*files, "complete game in the working directory");
+    }
+
+    Touch(data / "HEROES2X.AGG");
     fs::current_path(elsewhere, error);
     {
         auto files = platform::sdl3::CreateFileSystem();
@@ -147,6 +163,8 @@ int main() {
 
     fs::current_path(programPath, error);
     fs::remove_all(scratch, error);
-    fs::remove_all(programPath / "DATA", error);
+    Expect(fs::remove(data / "HEROES2.AGG", error), "remove the test archive");
+    Expect(fs::remove(data / "HEROES2X.AGG", error), "remove the test expansion archive");
+    Expect(fs::remove(data, error), "remove the empty test folder");
     return gValid ? 0 : 1;
 }

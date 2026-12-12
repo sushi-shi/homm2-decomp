@@ -314,7 +314,8 @@ std::string ConfiguredDirectory(const char* value) {
 }
 
 bool HoldsGameData(const std::string& directory) {
-    return !directory.empty() && Present(ResolveIn(directory, "DATA\\HEROES2.AGG"));
+    return !directory.empty() && Present(ResolveIn(directory, "DATA\\HEROES2.AGG"))
+        && Present(ResolveIn(directory, "DATA\\HEROES2X.AGG"));
 }
 
 std::string FindGameData(const std::vector<std::string>& candidates) {

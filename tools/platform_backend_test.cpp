@@ -1,11 +1,10 @@
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 #include <PLATFORM/Runtime.h>
 #include <PLATFORM/Sockets.h>
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
-#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -55,14 +54,6 @@ bool Expect(bool condition, const char* description) {
     return false;
 }
 
-bool SetEnvironment(const char* name, const std::string& value) {
-#ifdef _WIN32
-    return _putenv_s(name, value.c_str()) == 0;
-#else
-    return setenv(name, value.c_str(), 1) == 0;
-#endif
-}
-
 void PushKey(Uint32 type, SDL_Scancode scanCode, SDL_Keycode keyCode, SDL_Keymod modifiers) {
     SDL_Event event {};
     event.type = type;
@@ -83,27 +74,14 @@ std::size_t CountEvents(platform::Event::Type type) {
 }
 
 int main() {
-    const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
-    const std::filesystem::path root = std::filesystem::temp_directory_path()
-        / ("homm2-platform-test-" + std::to_string(nonce));
-    const std::filesystem::path data = root / "game";
-    const std::filesystem::path state = root / "state";
+    TestGame fixture;
+    const auto& root = fixture.root;
     std::error_code error;
-    std::filesystem::create_directories(data / "DATA", error);
-    std::filesystem::create_directories(data / "GAMES", error);
-    std::ofstream(data / "DATA" / "HEROES2.AGG", std::ios::binary).put('\0');
-
-    bool valid = true;
-    valid &= Expect(SetEnvironment("SDL_VIDEODRIVER", "dummy"), "dummy video environment");
-    valid &= Expect(SetEnvironment("SDL_AUDIODRIVER", "dummy"), "dummy audio environment");
-    valid &= Expect(SetEnvironment("HOMM2_DATA", data.string()), "data environment");
-    valid &= Expect(SetEnvironment("XDG_DATA_HOME", state.string()), "state environment");
-    valid &= Expect(platform::Startup(), "startup");
+    setenv("SDL_VIDEODRIVER", "dummy", 1);
+    setenv("SDL_AUDIODRIVER", "dummy", 1);
+    bool valid = Expect(platform::Startup(), "startup");
     valid &= Expect(SDL_WasInit(SDL_INIT_VIDEO | SDL_INIT_AUDIO) == 0, "clean subsystems");
-    if (!valid) {
-        std::filesystem::remove_all(root, error);
-        return 1;
-    }
+    if (!valid) return 1;
 
     platform::DisplayMode mode;
     mode.width = 64;
@@ -161,7 +139,7 @@ int main() {
     valid &= Expect(platform::FileWriteExact(file, bytes, 0), "zero write count");
     valid &= Expect(platform::FileWriteExact(file, bytes, 4), "state file write");
 
-    std::ofstream(data / "GAMES" / "Shipped.GIC", std::ios::binary).put('d');
+    std::ofstream(root / "GAMES" / "Shipped.GIC", std::ios::binary).put('d');
     const std::filesystem::path userGames =
         std::filesystem::path(platform::Files().UserRoot()) / "GAMES";
     std::filesystem::create_directories(userGames, error);
@@ -341,7 +319,7 @@ int main() {
             replay << "0 key-up " << SDL_GetScancodeName(test.physical) << '\n';
         }
     }
-    SetEnvironment("HOMM2_INPUT_REPLAY", replayPath.string());
+    setenv("HOMM2_INPUT_REPLAY", replayPath.c_str(), 1);
     valid &= Expect(platform::Startup(), "keypad replay startup");
     gEvents.clear();
     platform::SetEventHandler(CollectEvent);
@@ -358,6 +336,5 @@ int main() {
     platform::SetEventHandler(nullptr);
     platform::Shutdown();
 
-    std::filesystem::remove_all(root, error);
     return valid ? 0 : 1;
 }

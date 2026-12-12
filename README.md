@@ -36,9 +36,10 @@ source-pol-2.0     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-bu
 ## Play on Linux
 
 You need Git, [Nix](https://nixos.org/download/) with flakes enabled, internet
-access for the first build, and a writable complete Heroes II installation:
+access for the first build, and a writable copy of a complete Heroes II installation,
 either Heroes II Gold, or the base game upgraded with The Price of Loyalty. The
-directory must contain `DATA/HEROES2.AGG` and `DATA/HEROES2X.AGG`.
+directory must contain `DATA/HEROES2.AGG` and `DATA/HEROES2X.AGG`. Keep this
+copy separate from the Gold port because Ironfist installs its own resources.
 
 1. Clone this branch and enter it:
 
@@ -110,7 +111,7 @@ HOMM2_LANGUAGE=ru nix run
 `HOMM2_RESOURCE_PROFILE=western|buka-cyrillic` overrides automatic detection
 for diagnostics. See [Localization architecture](docs/localization.md).
 
-Without `HOMM2_DATA`, the engine searches these locations in order:
+Without `HOMM2_DATA`, the engine looks for both archives in `DATA` in this order.
 
 1. The executable directory.
 2. The current directory.
@@ -230,15 +231,22 @@ SDL3 and a minimal FFmpeg.
 
 ## Windows (native)
 
-First run the source resource installer against the writable retail game
-directory. The Windows package is statically linked and does not require the
-retail Audiere, Miles, Smacker, or Wing DLLs; copy `HMM2PL.exe` there and run
-it. For Wine:
+Use Linux or WSL with Nix to install the Ironfist resources and build the
+Windows program. Point `HOMM2_DATA` at your writable copy of the complete game.
 
 ```sh
-nix build .#homm2-windows
-cp result/bin/HMM2PL.exe /path/to/heroes2/
-cd /path/to/heroes2
+export HOMM2_DATA=/path/to/heroes2-ironfist
+nix run github:sushi-shi/homm2-decomp/port-ironfist#ironfist-resources -- "$HOMM2_DATA"
+nix build github:sushi-shi/homm2-decomp/port-ironfist#homm2-windows
+cp -R result/bin/. "$HOMM2_DATA/"
+```
+
+Start `HMM2PL.exe` next to `DATA`. Keep the `lang` folder for the Russian
+translation. To run the same installation under Wine, use
+
+```sh
+cd "$HOMM2_DATA"
+unset HOMM2_DATA
 wine HMM2PL.exe
 ```
 

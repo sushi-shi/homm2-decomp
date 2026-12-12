@@ -4,9 +4,8 @@
 // build checks every access for alignment.
 #include <EDITOR/fullMap.h>
 #include <SOURCE/game.h>
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -75,17 +74,8 @@ bool FieldWrapper(game& state) {
 }
 
 int main() {
-    const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto root = std::filesystem::temp_directory_path()
-        / ("homm2-packed-records-test-" + std::to_string(nonce));
-    std::filesystem::create_directories(root);
-    if (setenv("HOMM2_DATA", root.c_str(), 1) != 0
-        || setenv("XDG_DATA_HOME", (root / "state").c_str(), 1) != 0
-        || !platform::Startup()) {
-        std::filesystem::remove_all(root);
-        return 1;
-    }
-
+    TestGame fixture;
+    if (!platform::Startup()) return 1;
     void* storage = std::calloc(1, sizeof(game));
     auto& state = *static_cast<game*>(storage);
     bool valid = MapRoundTrip(state);
@@ -93,6 +83,5 @@ int main() {
     std::free(storage);
 
     platform::Shutdown();
-    std::filesystem::remove_all(root);
     return valid ? 0 : 1;
 }

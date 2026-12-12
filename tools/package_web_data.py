@@ -10,6 +10,7 @@ import sys
 # Ironfist adds its campaign catalog and Lua scripts to the retail layout.
 DIRECTORIES = ("CAMPAIGNS", "DATA", "GAMES", "HELP", "HEROES2", "MAPS", "MUSIC", "SCRIPTS")
 FILES = ("H2CAMP.TXT", "POLCAMP.TXT", "HEROES2.CFG")
+ARCHIVES = ("HEROES2.AGG", "HEROES2X.AGG")
 
 
 def resolve_name(directory: Path, name: str) -> Path | None:
@@ -27,9 +28,10 @@ def preloads(game_data: str) -> list[str]:
         raise ValueError("set HOMM2_DATA to the installed game directory")
     root = Path(game_data).absolute()
     data = resolve_name(root, "DATA")
-    archive = resolve_name(data, "HEROES2.AGG") if data and data.is_dir() else None
-    if archive is None or not archive.is_file():
-        raise ValueError(f"no DATA/HEROES2.AGG below {root} (matched case-insensitively)")
+    for name in ARCHIVES:
+        archive = resolve_name(data, name) if data and data.is_dir() else None
+        if archive is None or not archive.is_file():
+            raise ValueError(f"no DATA/{name} below {root} (matched case-insensitively)")
 
     options = []
     for name in (*DIRECTORIES, *FILES):

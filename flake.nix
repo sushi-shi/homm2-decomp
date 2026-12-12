@@ -420,6 +420,7 @@
             else { home.packages = [ package ]; });
         };
       homm2-check = homm2.overrideAttrs (_previous: {
+        nativeCheckInputs = [ pkgs.p7zip ];
         doCheck = true;
         checkPhase = ''
           runHook preCheck
@@ -713,7 +714,7 @@
 
       devShells.${system} = {
         default = p32.mkShell {
-          nativeBuildInputs = [ pkgs.cmake pkgs.gettext pkgs.ninja pkgs.pkg-config pkgs.python3 ];
+          nativeBuildInputs = [ pkgs.cmake pkgs.gettext pkgs.ninja pkgs.p7zip pkgs.pkg-config pkgs.python3 ];
           buildInputs = [ p32.bzip2 p32.ffmpeg-headless p32.sdl3 ];
         };
         icon = pkgs.mkShell {

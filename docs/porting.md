@@ -40,9 +40,9 @@ nix run .#ironfist-resources -- /path/to/heroes2
 `HOMM2_DATA` wins when it is set. Surrounding blanks, one pair of surrounding
 double quotes (cmd keeps them in `set HOMM2_DATA="C:\Games\Heroes II"`) and a
 trailing separator are removed. Otherwise the engine looks for a directory
-holding `DATA/HEROES2.AGG`, in order: next to the executable, the current
-directory, and on Linux `$XDG_DATA_HOME/homm2`, `$XDG_DATA_HOME/homm2/data`,
-`~/games/homm2`. Names below the root are matched case-insensitively on every
+holding both `DATA/HEROES2.AGG` and `DATA/HEROES2X.AGG`. It checks the
+executable folder, then the current directory. On Linux it also checks
+`$XDG_DATA_HOME/homm2`, `$XDG_DATA_HOME/homm2/data` and `~/games/homm2`. Names below the root are matched case-insensitively on every
 host, and host paths are UTF-8 (the wide API on Windows). When an archive
 cannot be opened, the error names the host path that was tried.
 

@@ -21,6 +21,7 @@ class WebDataTest(unittest.TestCase):
 
     def test_lowercase_and_mixed_case_inputs(self):
         self.create("data/heroes2.agg")
+        self.create("data/heroes2x.agg")
         self.create("maps/Scenario.mp2")
         self.create("MuSiC/Track02.ogg")
         self.create("h2camp.txt")
@@ -37,6 +38,7 @@ class WebDataTest(unittest.TestCase):
 
     def test_exact_case_wins(self):
         self.create("DATA/HEROES2.AGG")
+        self.create("DATA/HEROES2X.AGG")
         self.create("data/HEROES2.AGG")
         self.assertEqual(preloads(str(self.root)), ["--preload", f"{self.root}/DATA@/game/DATA"])
 
@@ -53,13 +55,20 @@ class WebDataTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "HOMM2_DATA"):
             preloads("")
 
+    def test_base_game_alone_cannot_run_the_port(self):
+        self.create("DATA/HEROES2.AGG")
+        with self.assertRaisesRegex(ValueError, "HEROES2X.AGG"):
+            preloads(str(self.root))
+
     def test_symlinked_resources_are_included(self):
         self.create("original/heroes2.agg")
+        self.create("original/heroes2x.agg")
         (self.root / "data").symlink_to(self.root / "original", target_is_directory=True)
         self.assertEqual(preloads(str(self.root)), ["--preload", f"{self.root}/data@/game/DATA"])
 
     def test_file_is_not_accepted_as_a_resource_directory(self):
         self.create("DATA/HEROES2.AGG")
+        self.create("DATA/HEROES2X.AGG")
         self.create("maps")
         with self.assertRaisesRegex(ValueError, "directory"):
             preloads(str(self.root))

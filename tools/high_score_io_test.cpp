@@ -1,10 +1,9 @@
 #include <SOURCE/HighScoreIO.h>
 #include <SOURCE/KB.h>
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -43,15 +42,9 @@ bool WriteFixture(const std::filesystem::path& path, const std::vector<u8>& byte
 }
 
 int main() {
-    const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto root = std::filesystem::temp_directory_path()
-        / ("homm2-high-score-test-" + std::to_string(nonce));
-    std::filesystem::create_directories(root / "DATA");
-    if (setenv("HOMM2_DATA", root.c_str(), 1) != 0
-        || setenv("XDG_DATA_HOME", (root / "state").c_str(), 1) != 0
-        || !platform::Startup())
-        return 1;
-
+    TestGame fixture;
+    if (!platform::Startup()) return 1;
+    const auto& root = fixture.root;
     bool valid = true;
     std::vector<u8> bytes;
     for (u8 index = 0; index < HIGH_SCORE_ENTRY_COUNT; ++index) {
@@ -139,6 +132,5 @@ int main() {
     platform::FileClose(file);
 
     platform::Shutdown();
-    std::filesystem::remove_all(root);
     return valid ? 0 : 1;
 }
