@@ -30,7 +30,7 @@ def run(args: argparse.Namespace) -> None:
     output = args.output.absolute()
     # Refuse to overwrite previous evidence or link an installed save directory.
     output.mkdir(parents=True, exist_ok=False)
-    for name in ("DATA", "MAPS", "MUSIC", "Tracks2", "HEROES2", "HELP",
+    for name in ("DATA", "MAPS", "MUSIC", "Tracks2", "HEROES2", "HELP", "CAMPAIGNS", "SCRIPTS",
                  "H2CAMP.TXT", "POLCAMP.TXT"):
         source = resolve_name(data, name)
         if source is not None:

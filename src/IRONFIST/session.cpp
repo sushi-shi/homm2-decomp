@@ -313,7 +313,8 @@ void RestoreSession(const SessionData& data) {
         script::InitializeWithoutMap();
     else
         script::InitializeFromSave(data.scriptSource);
-    script::WriteMapVariablesToLua(data.mapVariables);
+    if (!data.mapVariables.empty())
+        script::WriteMapVariablesToLua(data.mapVariables);
     RestorePolicy(data);
     FinishSessionLoad();
 }
@@ -386,6 +387,7 @@ LoadResult LoadGame(const char* filename, i32 loadFromFile) {
     gpAdvManager->m_heroMobilized = false;
     gpGame->SetupAdjacentMons();
     gpAdvManager->CheckSetEvilInterface(0, -1);
+    platform::Host().Log(platform::LogLevel::Info, "save: loaded");
     return LoadResult::Loaded;
 }
 
