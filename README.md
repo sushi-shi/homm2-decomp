@@ -217,6 +217,21 @@ Open [the game](http://localhost:8000/homm2.html) and press **Start Heroes II**.
 The game data is part of the page's `homm2.data`. Saves and preferences stay in
 browser storage; clearing it removes them.
 
+## Visual Studio
+
+Open [vs/Heroes2.sln](vs/Heroes2.sln) in Visual Studio 2022 or newer
+with **Desktop development with C++** installed. The Makefile projects run
+the Windows build in the default x86-64 WSL 2 distribution. Install Nix
+with flakes enabled there and check that `bash -lc "nix --version"` works.
+Keep LF line endings when cloning on Windows (`git -c core.autocrlf=false clone ...`).
+
+Select **Release** or **Debug** and build the game (Win32). The MinGW
+build writes `build/vs/<configuration>/game/homm2.exe` and its adjacent `lang/`.
+Set `HOMM2_DATA` to your installed game folder before starting Visual
+Studio, then use **Start Without Debugging** (Ctrl+F5). Debug builds use
+MinGW debug information. Edit `src/` and `include/`, which the projects
+list automatically.
+
 ## Windows (native)
 
 For a GOG installation of Heroes II Gold, build the `port` branch on Linux or
