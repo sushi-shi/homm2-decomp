@@ -5,3 +5,5 @@ compile_commands.json
 __pycache__/
 /.cache/
 /data/
+.vs/
+*.vcxproj.user
