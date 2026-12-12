@@ -68,6 +68,21 @@ checks for the CD as the game does, reads the game's registry key and loads
 and saves maps in the game's `MAPS` folder. It takes the same options as the
 game's runner.
 
+## Visual Studio
+
+Open [vs/Heroes2.sln](vs/Heroes2.sln) in Visual Studio 2022 or newer
+with **Desktop development with C++** installed. The Makefile projects run
+the Windows build in the default x86-64 WSL 2 distribution. Install Nix
+with flakes enabled there and check that `bash -lc "nix --version"` works.
+Keep LF line endings when cloning on Windows (`git -c core.autocrlf=false clone ...`).
+
+Select **en** or **ru** (Win32). Build the game or scenario editor
+individually, or build the solution for both. Clang and MinGW write
+`HMM2PL.exe` and `EDT2PL.exe` in `build/<language>/`.
+Edit the original `src/` and `include/` files in Solution Explorer. The build
+regenerates localized copies. See the run instructions above for game data
+and runtime dependencies.
+
 ## Build
 
 On x86-64 Linux with Nix flakes enabled, from this directory:
