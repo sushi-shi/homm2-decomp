@@ -46,6 +46,9 @@ class AnnotatedDataDefinition:
 
 
 def configure_libclang() -> None:
+    # Nix pins the Python bindings to a matching LLVM and libc.
+    if ci.Config.library_path:
+        return
     libraries = glob.glob("/nix/store/*clang*-lib/lib/libclang.so")
     if libraries:
         try:
