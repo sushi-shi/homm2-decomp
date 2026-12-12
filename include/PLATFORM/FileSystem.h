@@ -92,7 +92,7 @@ std::string HostString(const std::filesystem::path& path);
 // separator or surrounding blanks are easy to type, so those are removed.
 std::string ConfiguredDirectory(const char* value);
 
-// Whether directory is a Heroes II installation: DATA\HEROES2.AGG, in any case.
+// Gold and Price of Loyalty need both the base and expansion archives in DATA.
 bool HoldsGameData(const std::string& directory);
 
 // The first candidate holding game data, or an empty string.

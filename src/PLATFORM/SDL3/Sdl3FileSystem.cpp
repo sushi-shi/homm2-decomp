@@ -19,12 +19,6 @@
 namespace platform::sdl3 {
 namespace {
 
-#ifdef _WIN32
-constexpr char kSeparator = '\\';
-#else
-constexpr char kSeparator = '/';
-#endif
-
 class FileSystem final : public IFileSystem {
 public:
     FileSystem() {
@@ -47,9 +41,8 @@ public:
             if (!HoldsGameData(m_dataRoot)) {
                 std::fprintf(
                     stderr,
-                    "[homm2] HOMM2_DATA is %s, which has no DATA%cHEROES2.AGG\n",
-                    m_dataRoot.c_str(),
-                    kSeparator
+                    "[homm2] HOMM2_DATA is %s. Its DATA folder needs HEROES2.AGG and HEROES2X.AGG\n",
+                    m_dataRoot.c_str()
                 );
             }
         } else {
@@ -312,13 +305,13 @@ private:
         if (!found.empty()) {
             return found;
         }
-        std::fprintf(stderr, "[homm2] no game data found; looked for DATA%cHEROES2.AGG in:\n", kSeparator);
+        std::fprintf(stderr, "[homm2] looked for both HEROES2.AGG and HEROES2X.AGG under DATA in:\n");
         for (const std::string& candidate : candidates) {
             std::fprintf(stderr, "[homm2]   %s\n", candidate.c_str());
         }
         std::fprintf(
             stderr,
-            "[homm2] put the game next to its DATA folder, or set HOMM2_DATA to that folder\n"
+            "[homm2] put the executable next to DATA or set HOMM2_DATA to the parent of DATA\n"
         );
         return candidates.front();
     }

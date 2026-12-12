@@ -78,7 +78,7 @@ HOMM2_DATA=/path/to/heroes2 nix run github:sushi-shi/homm2-decomp/port -- /I0
 | `--language=en\|ru` | Choose the language (also `HOMM2_LANGUAGE`) |
 | `--resource-profile=western\|buka-cyrillic` | Override the font and archive profile detected from `FONT.ICN` (also `HOMM2_RESOURCE_PROFILE`) |
 
-Without `HOMM2_DATA`, the game looks for `DATA/HEROES2.AGG` next to the
+Without `HOMM2_DATA`, the game looks for both archives in `DATA` next to the
 executable, in the current directory, then in `$XDG_DATA_HOME/homm2`,
 `$XDG_DATA_HOME/homm2/data` and `~/games/homm2`. In a local checkout, use
 `HOMM2_DATA=/path/to/heroes2 nix run .`. See
@@ -219,11 +219,12 @@ browser storage; clearing it removes them.
 
 ## Windows (native)
 
-The Windows build is cross-compiled with Nix, on Linux or in WSL. There is no
-native Windows toolchain build yet.
+For a GOG installation of Heroes II Gold, build the `port` branch on Linux or
+in WSL with Nix. The port uses your installed game data. You can skip the
+reconstruction steps, including `homm2 init` and the Buka executable.
 
 ```sh
-nix build .#homm2-windows
+nix build github:sushi-shi/homm2-decomp/port#homm2-windows
 ls result/bin        # HMM2PL.exe  lang/
 ```
 
@@ -242,10 +243,12 @@ C:\Games\Heroes of Might and Magic II\
 
 Double-click `HMM2PL.exe`. It finds `DATA` next to itself, whatever the working
 directory and whatever the case of the file names. To keep the program
-elsewhere, point `HOMM2_DATA` at the game folder; quotes are accepted:
+elsewhere, set `HOMM2_DATA` to the folder **containing** `DATA`. An existing
+`HOMM2_DATA` takes precedence over the executable folder. To clear it for
+this Command Prompt session, run `set HOMM2_DATA=` before launching.
 
 ```bat
-set HOMM2_DATA=C:\Games\Heroes of Might and Magic II
+set "HOMM2_DATA=C:\Games\Heroes of Might and Magic II"
 C:\Tools\HMM2PL.exe
 ```
 

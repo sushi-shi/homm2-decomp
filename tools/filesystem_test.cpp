@@ -195,6 +195,8 @@ int main() {
     std::filesystem::create_directories(caseRoot / "DATA", fileError);
     valid &= Expect(!fileError, true, "case fixture creation");
     std::ofstream(caseRoot / "DATA" / "HEROES2.AGG").put('x');
+    valid &= Expect(platform::HoldsGameData(caseText), false, "base game alone lacks the expansion");
+    std::ofstream(caseRoot / "DATA" / "HEROES2X.AGG").put('x');
 
     valid &= Expect(platform::HoldsGameData(caseText), true, "uppercase installation holds game data");
     valid &= Expect(

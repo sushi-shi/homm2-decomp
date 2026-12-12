@@ -36,14 +36,13 @@ import sys
 import tempfile
 
 from agg_manifest import AggError, parse
-from package_web_data import DIRECTORIES, FILES, resolve_name
+from package_web_data import ARCHIVES, DIRECTORIES, FILES, resolve_name
 
 
 #: The game's folders and files: the browser package's, and the Buka disc's
 #: music, which the browser build does not play.
 GAME_DIRECTORIES = (*DIRECTORIES, "TRACKS2")
 GAME_FILES = FILES
-ARCHIVES = ("HEROES2.AGG", "HEROES2X.AGG")
 
 #: Tested archives (README, "Play on Linux").
 KNOWN = {
