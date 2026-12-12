@@ -1,9 +1,8 @@
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 #include <PLATFORM/Runtime.h>
 #include <PLATFORM/SDL3/Sdl3Video.h>
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -19,13 +18,6 @@ namespace {
 bool Expect(bool value, const char* what) {
     if (!value) std::fprintf(stderr, "display settings: %s\n", what);
     return value;
-}
-void Environment(const char* name, const std::string& value) {
-#ifdef _WIN32
-    _putenv_s(name, value.c_str());
-#else
-    setenv(name, value.c_str(), 1);
-#endif
 }
 std::string LatestFrame(const fs::path& root) {
     fs::path latest;
@@ -55,17 +47,13 @@ bool Motion(platform::sdl3::Video& video, float x, float y, int expectedX, int e
 }
 
 int main() {
-    const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
-    const fs::path root = fs::temp_directory_path() / ("homm2-display-" + std::to_string(nonce));
-    fs::create_directories(root / "data" / "DATA");
-    std::ofstream(root / "data" / "DATA" / "HEROES2.AGG").put('\0');
-    Environment("HOMM2_DATA", (root / "data").string());
-    Environment("XDG_DATA_HOME", (root / "state").string());
+    TestGame fixture;
+    const auto& root = fixture.root;
     const char* driver = std::getenv("HOMM2_DISPLAY_TEST_DRIVER");
-    Environment("SDL_VIDEODRIVER", driver != nullptr ? driver : "dummy");
-    Environment("SDL_AUDIODRIVER", "dummy");
-    Environment("HOMM2_SCREENSHOT", (root / "frame").string());
-    Environment("HOMM2_SCREENSHOT_EVERY", "1");
+    setenv("SDL_VIDEODRIVER", driver != nullptr ? driver : "dummy", 1);
+    setenv("SDL_AUDIODRIVER", "dummy", 1);
+    setenv("HOMM2_SCREENSHOT", (root / "frame").c_str(), 1);
+    setenv("HOMM2_SCREENSHOT_EVERY", "1", 1);
     if (!Expect(platform::Startup(), "startup")) return 1;
     auto& video = static_cast<platform::sdl3::Video&>(platform::Video());
     bool valid = true;
@@ -187,7 +175,5 @@ int main() {
     valid &= Expect(video.Open(mode) && video.Settings().fullscreen
         && video.Settings().scaling == mode.scaling, "open honors initial settings");
     platform::Shutdown();
-    std::error_code error;
-    fs::remove_all(root, error);
     return valid ? 0 : 1;
 }

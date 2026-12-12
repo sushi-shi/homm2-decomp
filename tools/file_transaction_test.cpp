@@ -1,5 +1,5 @@
 #include <PLATFORM/FileTransaction.h>
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -192,17 +192,12 @@ int main(int argc, char** argv) {
             || !platform::Files().Flush(transaction.Handle())) return 1;
         std::_Exit(0); // Deliberately bypass close, destructors and commit.
     }
-    const auto root = std::filesystem::temp_directory_path()
-        / ("homm2-file-transaction-test-" + std::to_string(::getpid()));
-    std::filesystem::create_directories(root / "DATA");
-    if (setenv("HOMM2_DATA", root.c_str(), 1) != 0
-        || setenv("XDG_DATA_HOME", (root / "state").c_str(), 1) != 0
-        || !platform::Startup()) return 1;
+    TestGame fixture;
+    if (!platform::Startup()) return 1;
     const auto destination = std::filesystem::path(platform::Files().UserRoot()) / "GAMES/case.gm1";
     bool valid = Rejections(destination);
     valid &= Replacements(destination);
     valid &= Interrupted(argv[0], destination);
     platform::Shutdown();
-    std::filesystem::remove_all(root);
     return valid ? 0 : 1;
 }

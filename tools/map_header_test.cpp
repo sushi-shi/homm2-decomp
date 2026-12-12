@@ -1,10 +1,9 @@
 #include <SOURCE/REQUEST.h>
 #include <SOURCE/Localization.h>
 #include <SOURCE/X_GLOBAL.h>
-#include <PLATFORM/Platform.h>
+#include "test_game.h"
 
 #include <algorithm>
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -101,17 +100,9 @@ int main(int argc, char** argv) {
     valid &= Expect(GetMapHeaderTextEncoding(raw.get()) == localization::TextEncoding::Windows1252,
                     "audit unterminated header probe stays bounded");
 
-    const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto root = std::filesystem::temp_directory_path()
-        / ("homm2-map-header-test-" + std::to_string(nonce));
-    std::filesystem::create_directories(root / "MAPS");
-    if (setenv("HOMM2_DATA", root.c_str(), 1) != 0
-        || setenv("XDG_DATA_HOME", (root / "state").c_str(), 1) != 0
-        || !platform::Startup()) {
-        std::filesystem::remove_all(root);
-        return 1;
-    }
-
+    TestGame fixture;
+    if (!platform::Startup()) return 1;
+    const auto& root = fixture.root;
     const auto check = [&](const SMapHeader& header, bool accepted, const char* description,
                            std::size_t size = sizeof(SMapHeader)) {
         SMapHeader loaded{};
@@ -170,6 +161,5 @@ int main(int argc, char** argv) {
     valid &= check(header, false, "time-event count exceeds storage");
 
     platform::Shutdown();
-    std::filesystem::remove_all(root);
     return valid ? 0 : 1;
 }
