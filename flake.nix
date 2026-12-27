@@ -119,8 +119,12 @@
         "version.dll" "winmm.dll" "ws2_32.dll"
       ];
 
-      windows = mingw.stdenv.mkDerivation {
-        pname = "homm2-gold-buka";
+      # What a build with the fixes of docs/optional-fixes.md adds.
+      fixedSuffix = fixBugs: pkgs.lib.optionalString fixBugs "-fixed";
+      fixedFlag = fixBugs: "-DHOMM2_FIX_BUGS=${if fixBugs then "ON" else "OFF"}";
+
+      mkWindows = fixBugs: mingw.stdenv.mkDerivation {
+        pname = "homm2-gold-buka${fixedSuffix fixBugs}";
         version = "2.1";
         src = source;
         nativeBuildInputs = [
@@ -138,6 +142,7 @@
         ];
         cmakeFlags = [
           "-DHOMM2_32BIT=OFF"
+          (fixedFlag fixBugs)
           "-DHOMM2_PLATFORM=SDL3"
           "-DHOMM2_PLATFORM_WARNINGS_AS_ERRORS=ON"
           "-DCMAKE_BUILD_TYPE=Release"
@@ -182,6 +187,8 @@
           done
         '';
       };
+
+      windows = mkWindows false;
 
       # The path tests of the Windows build, run by Wine. Neither needs a
       # display or the game data.
@@ -303,13 +310,14 @@
         '';
       };
 
-      mkNative = debug: p32.stdenv.mkDerivation {
-        pname = "homm2${if debug then "-debug" else ""}";
+      mkNative = { debug ? false, fixBugs ? false }: p32.stdenv.mkDerivation {
+        pname = "homm2${if debug then "-debug" else ""}${fixedSuffix fixBugs}";
         version = "2.1";
         src = source;
         nativeBuildInputs = [ pkgs.cmake pkgs.gettext pkgs.ninja pkgs.pkg-config pkgs.python3 ];
         buildInputs = [ p32.bzip2 p32.ffmpeg-headless p32.sdl3 ];
         cmakeFlags = [
+          (fixedFlag fixBugs)
           "-DHOMM2_PLATFORM=SDL3"
           "-DHOMM2_PLATFORM_WARNINGS_AS_ERRORS=ON"
           "-DCMAKE_BUILD_TYPE=${if debug then "Debug" else "RelWithDebInfo"}"
@@ -327,8 +335,9 @@
         meta.mainProgram = "homm2";
       };
 
-      homm2 = mkNative false;
-      homm2-debug = mkNative true;
+      homm2 = mkNative { };
+      homm2-fixed = mkNative { fixBugs = true; };
+      homm2-debug = mkNative { debug = true; };
 
       # The installable game: `heroes2` on the native program, with the
       # player's game data laid out in the store when `game` is given
@@ -353,7 +362,7 @@
         (builtins.filter (pkgs.lib.hasSuffix ".po") (builtins.attrNames (builtins.readDir ./locales)));
       game = pkgs.lib.makeOverridable (import ./nix/game.nix {
         inherit pkgs importer languages;
-        programs = homm2;
+        programs = fixBugs: if fixBugs then homm2-fixed else homm2;
         edition = {
           name = "heroes2";
           title = "Heroes of Might and Magic II";
@@ -367,7 +376,7 @@
       module = target: { config, lib, pkgs, ... }:
         let
           cfg = config.programs.homm2;
-          package = cfg.package.override { inherit (cfg) game locale; };
+          package = cfg.package.override { inherit (cfg) game locale fixBugs; };
         in {
           options.programs.homm2 = {
             enable = lib.mkEnableOption "Heroes of Might and Magic II (native port)";
@@ -399,6 +408,11 @@
                 Russian text needs the Cyrillic font of a Buka copy.
               '';
             };
+            fixBugs = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Fix bugs of the original game (docs/optional-fixes.md).";
+            };
             package = lib.mkOption {
               type = lib.types.package;
               default = (editions pkgs.stdenv.hostPlatform.system).${cfg.edition};
@@ -411,7 +425,7 @@
             then { environment.systemPackages = [ package ]; }
             else { home.packages = [ package ]; });
         };
-      homm2-check = homm2.overrideAttrs (_previous: {
+      tested = program: program.overrideAttrs (_previous: {
         nativeCheckInputs = [ pkgs.p7zip ];
         doCheck = true;
         checkPhase = ''
@@ -421,8 +435,8 @@
         '';
       });
 
-      homm2-sanitized = homm2-check.overrideAttrs (previous: {
-        pname = "homm2-sanitized";
+      sanitized = program: (tested program).overrideAttrs (previous: {
+        pname = "${previous.pname}-sanitized";
         cmakeFlags = previous.cmakeFlags ++ [ "-DHOMM2_SANITIZERS=ON" ];
         # LeakSanitizer stops the world through ptrace, which hosts with Yama
         # ptrace_scope >= 2 forbid. The check is for memory and undefined
@@ -432,6 +446,9 @@
           export UBSAN_OPTIONS=print_stacktrace=1
         '';
       });
+
+      homm2-check = tested homm2;
+      homm2-sanitized = sanitized homm2;
 
       icon-check = pkgs.stdenv.mkDerivation {
         pname = "homm2-icon-check";
@@ -523,8 +540,8 @@
         ];
       }).overrideAttrs { dontStrip = true; };
 
-      homm2-web = pkgs.stdenvNoCC.mkDerivation {
-        pname = "homm2-web";
+      mkWeb = fixBugs: pkgs.stdenvNoCC.mkDerivation {
+        pname = "homm2-web${fixedSuffix fixBugs}";
         version = "2.1";
         src = source;
         nativeBuildInputs = [ pkgs.cmake pkgs.emscripten pkgs.gettext pkgs.ninja pkgs.python3 ];
@@ -532,6 +549,7 @@
           runHook preConfigure
           ${emscriptenHome}emcmake cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            ${fixedFlag fixBugs} \
             -DSDL3_DIR=${sdl3-web}/lib/cmake/SDL3 \
             -DHOMM2_BZIP2_ROOT=${bzip2-web} \
             -DHOMM2_FFMPEG_ROOT=${ffmpeg-web} \
@@ -560,6 +578,8 @@
           runHook postInstall
         '';
       };
+
+      homm2-web = mkWeb false;
 
       # Packs an installed game into a built web bundle as homm2.data, the
       # file the page preloads into /game. The bundle's lang/ goes in too.
@@ -619,12 +639,17 @@
           homm2-windows-smoke;
         homm2-linux = homm2;
         homm2-windows = windows;
+        homm2-linux-fixed = homm2-fixed;
+        homm2-windows-fixed = mkWindows true;
+        homm2-web-fixed = mkWeb true;
         default = game;
       };
 
       checks.${system} = {
         native = homm2-check;
+        native-fixed = tested homm2-fixed;
         sanitized = homm2-sanitized;
+        sanitized-fixed = sanitized homm2-fixed;
         windows = windows;
         windows-tests = windows-tests;
         web = homm2-web;
@@ -637,6 +662,11 @@
 
       apps.${system} = {
         default = self.apps.${system}.heroes2;
+        fixed = {
+          type = "app";
+          program = "${game.override { fixBugs = true; }}/bin/heroes2";
+          meta.description = "The same with the bug fixes of docs/optional-fixes.md";
+        };
         heroes2 = {
           type = "app";
           program = "${game}/bin/heroes2";
