@@ -88,6 +88,7 @@ class Edge:
     checks: tuple[Check, ...] = ()
     note: str = ""
     clean: tuple[str, ...] = ()      # more `homm2 clean` arguments of an export
+    own: tuple[str, ...] = ()        # files a merge leaves as the downstream branch has them
 
     @property
     def planned(self) -> bool:
@@ -169,8 +170,10 @@ def load(text: str) -> Graph:
             checks.append(Check(check["name"], tuple(check["run"]), where == "upstream"))
         if "clean" in entry and kind != "export":
             raise RippleError(f"{CONFIG}: `clean` belongs to an export edge, not {kind}")
+        if "own" in entry and kind != "merge":
+            raise RippleError(f"{CONFIG}: `own` belongs to a merge edge, not {kind}")
         edges.append(Edge(up, down, kind, tuple(checks), entry.get("note", ""),
-                          tuple(entry.get("clean", ()))))
+                          tuple(entry.get("clean", ())), tuple(entry.get("own", ()))))
     return Graph(data.get("remote", "origin"), branches, tuple(edges))
 
 
@@ -734,6 +737,19 @@ def conflicted(git: Git, tree: Path) -> list[str]:
     return git.out("diff", "--name-only", "--diff-filter=U", cwd=tree).splitlines()
 
 
+def keep_own(git: Git, edge: Edge, up: str, tree: Path, log) -> None:
+    """Undo what an unfinished merge did to the files in `edge.own`. Git can also
+    merge such a file without a conflict, and then it has parts of both."""
+    for path in edge.own:
+        if git.run("cat-file", "-e", f"HEAD:{path}", cwd=tree, check=False).returncode:
+            continue
+        changed = git.out("diff", "--name-only", f"HEAD...{up}", "--", path, cwd=tree)
+        git.run("checkout", "HEAD", "--", path, cwd=tree)
+        if changed:
+            log(f"{edge.down.ref} keeps its own {path}; {edge.up.ref} changed it, so look "
+                "whether something applies here too")
+
+
 # ------------------------------------------------------------------ merge
 
 def merge(root: Path, graph: Graph, name: str, *, push: bool, fetch_first: bool, log,
@@ -762,13 +778,14 @@ def merge(root: Path, graph: Graph, name: str, *, push: bool, fetch_first: bool,
         recorded = recorded_source(git, up)
         message = (f"Merge {edge.up.ref} {short(up)} into {edge.down.ref}"
                    + (f"\n\nThe export of decomp {short(recorded)}." if recorded else ""))
-        done = git.run("merge", "--no-ff", "--no-edit", "-m", message, up, cwd=tree,
+        done = git.run("merge", "--no-ff", "--no-commit", "-m", message, up, cwd=tree,
                        check=False)
-        if done.returncode:
-            files = conflicted(git, tree)
-            if not files:
-                raise RippleError(f"git merge failed in {tree}: "
-                                  f"{(done.stderr or done.stdout).strip()}")
+        if done.returncode and not conflicted(git, tree):
+            raise RippleError(f"git merge failed in {tree}: "
+                              f"{(done.stderr or done.stdout).strip()}")
+        keep_own(git, edge, up, tree, log)
+        files = conflicted(git, tree)
+        if files:
             log(f"STOPPED: merging {edge.up.ref} {short(up)} into {edge.down.ref} conflicts "
                 f"in {len(files)} file(s):")
             for path_name in files:
@@ -776,6 +793,7 @@ def merge(root: Path, graph: Graph, name: str, *, push: bool, fetch_first: bool,
             log(f"resolve them in {tree} and `git commit` there, then run "
                 f"`homm2 ripple merge {edge.down.ref}` again for the check")
             return 1
+        git.run("commit", "-q", "--no-edit", cwd=tree)
         head = git.commit(f"refs/heads/{edge.down.ref}")
         log(f"merged {edge.up.ref} {short(up)} into {edge.down.ref}: {short(head)}")
     if not run_checks(edge, tree, log, runner):

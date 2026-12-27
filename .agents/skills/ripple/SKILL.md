@@ -69,7 +69,8 @@ for the checks and the push.
 
 - Keep the intent of both changes. Adapt a source fix to the refactored code
   instead of taking one side.
-- Keep the receiving branch's `README.md` and `AGENTS.md`.
+- The receiving branch keeps its `README.md` and `AGENTS.md`. When the command says
+  that the upstream changed one, carry over by hand what applies.
 - New World has no scenario editor, Windows network code, vendored sound and
   movie headers or Ninja build. Delete such a file again when a merge brings a
   change to it, and look whether the SDL3 platform layer needs the same fix.

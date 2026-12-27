@@ -203,7 +203,9 @@ in the same run.
   sides: if source corrects a comparison that engine moved into a helper, correct
   it inside that helper.
 - **Files that differ on purpose.** `README.md` and `AGENTS.md` describe their
-  own branch. Keep the receiving branch's file and carry over what still applies.
+  own branch, so the edge lists them as `own` and the receiving branch keeps its
+  version. The command says when the upstream changed one of them: carry over by
+  hand what applies.
 - **Files New World does not have.** It deleted the scenario editor, the
   DirectPlay and Winsock code, the vendored sound and movie headers and the
   Ninja build. When a merge changes one of them, delete it again (`git rm`), and

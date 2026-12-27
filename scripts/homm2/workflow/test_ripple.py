@@ -66,6 +66,7 @@ run = ["true"]
 from = "source"
 to = "engine"
 kind = "merge"
+own = ["README.md"]
 [[edge.check]]
 name = "engine build"
 run = ["true"]
@@ -332,6 +333,29 @@ class MergeTests(Repo):
                           log=self.log(), runner=passed)
         self.assertEqual(rc, 0)
         self.assertEqual(git(self.root, "show", f"{ENGINE}:src/a.cpp"), "both")
+
+    def test_the_receiving_branch_keeps_its_own_files(self):
+        """Also where Git would merge them without a conflict."""
+        lines = "".join(f"{number}\n" for number in range(20))
+        for branch in (SOURCE, ENGINE):
+            git(self.root, "checkout", "-q", branch)
+            if branch == ENGINE:
+                git(self.root, "merge", "-q", "--no-edit", SOURCE)
+                self.commit("A manual engine README", {"README.md": lines + "engine\n"})
+            else:
+                self.commit("A README", {"README.md": lines})
+        git(self.root, "checkout", "-q", SOURCE)
+        self.commit("A longer README and code", {"README.md": "source\n" + lines,
+                                                 "src/new.cpp": "new\n"})
+        git(self.root, "checkout", "-q", DECOMP)
+        log = self.log()
+        rc = ripple.merge(self.root, self.graph, "engine", push=False, fetch_first=False,
+                          log=log, runner=passed)
+        self.assertEqual(rc, 0)
+        self.assertEqual(git(self.root, "show", f"{ENGINE}:README.md") + "\n", lines + "engine\n")
+        self.assertEqual(git(self.root, "show", f"{ENGINE}:src/new.cpp"), "new")
+        self.assertIn(f"{ENGINE} keeps its own README.md", log.out.text())
+        self.assertEqual(len(git(self.root, "rev-list", "--parents", "-1", ENGINE).split()), 3)
 
     def test_failed_check_keeps_the_merge_local(self):
         self.next_source()

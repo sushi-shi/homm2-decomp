@@ -11,7 +11,8 @@
 # An edge's kind says how its downstream branch takes the upstream's work:
 #   export  generated from the upstream (`homm2 clean --publish`). `clean` adds
 #           arguments; `{upstream}` is a checkout of the upstream branch
-#   merge   merges the upstream tip
+#   merge   merges the upstream tip. `own` lists the files that describe a branch:
+#           the downstream branch keeps its version of them
 #   none    shares history but is not kept in step; reported only
 # A check is a command (`run`) that has to succeed. It runs in a fresh checkout
 # of the result, or with `where = "upstream"` in the decomp checkout before
@@ -103,6 +104,7 @@ run = ["nix", "build", "--no-link", ".#all"]
 from = "source"
 to = "engine"
 kind = "merge"
+own = ["README.md", "AGENTS.md"]
 
 [[edge.check]]
 name = "game and editor, Russian"
@@ -122,6 +124,7 @@ run = ["nix", "build", "--no-link", ".#all-fixed"]
 from = "engine"
 to = "new-world"
 kind = "merge"
+own = ["README.md", "AGENTS.md"]
 
 [[edge.check]]
 name = "every system and its tests"
@@ -136,6 +139,7 @@ kind = "merge"
 from = "new-world"
 to = "new-world-ironfist"
 kind = "merge"
+own = ["README.md", "AGENTS.md"]
 
 [[edge.check]]
 name = "every system and its tests"
