@@ -1,0 +1,29 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)..\build\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)..\build\vs\obj\$(Program)\$(Configuration)\</IntDir>
+    <NMakeOutput>$(OutDir)$(TargetName).exe</NMakeOutput>
+    <LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory Condition="'$(HOMM2_DATA)' != ''">$(HOMM2_DATA)</LocalDebuggerWorkingDirectory>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <BuildCommand>wsl.exe --cd "$(ProjectDir).." --exec bash -lc</BuildCommand>
+    <BuildScript>nix develop . -c bash vs/build.sh $(Program) $(Configuration)</BuildScript>
+    <NMakeBuildCommandLine>$(BuildCommand) "$(BuildScript) build"</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(BuildCommand) "$(BuildScript) rebuild"</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(BuildCommand) "$(BuildScript) clean"</NMakeCleanCommandLine>
+    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_X86_;_MT;register=;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(ProjectDir)..\include;$(ProjectDir)..\.;$(ProjectDir)..\vendor\audiere-1.9.2;$(ProjectDir)..\vendor\miles-3.6;$(ProjectDir)..\vendor\smacker-3.0g;$(ProjectDir)..\vendor\wing-1.0;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+    <AdditionalOptions>/std:c++20 /utf-8 $(AdditionalOptions)</AdditionalOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\**\*.cpp" />
+    <ClInclude Include="..\include\**\*.h" />
+    <ClInclude Include="..\src\**\*.h" />
+    <None Include="..\locales\*" />
+    <None Include="..\flake.nix" />
+    <None Include="..\build.py" />
+    <None Include="..\src\**\*.rc" />
+    <None Include="..\build*.ninja" />
+    <None Include="build.sh" />
+  </ItemGroup>
+</Project>
