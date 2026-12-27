@@ -20,6 +20,7 @@ from homm2.workflow import ripple
 from homm2.clean import clean_source
 
 DECOMP, SOURCE, ENGINE = "decomp-gold-2.1-buka", "source-gold-2.1-buka", "engine-gold-2.1-buka"
+CLASSIC = "classic-gold-2.1-buka"
 
 CONFIG = f"""
 remote = "origin"
@@ -33,6 +34,8 @@ ref = "{ENGINE}"
 about = "Hand-edited, compatible engine"
 [branch.new-world]
 ref = "new-world"
+[branch.classic]
+ref = "classic-gold-2.1-buka"
 [branch.pol]
 ref = "decomp-pol-2.0"
 [branch.ironfist]
@@ -48,6 +51,15 @@ where = "upstream"
 run = ["true"]
 [[edge.check]]
 name = "build"
+run = ["true"]
+
+[[edge]]
+from = "source"
+to = "classic"
+kind = "export"
+clean = ["--classic-from", "{{upstream}}"]
+[[edge.check]]
+name = "classic build"
 run = ["true"]
 
 [[edge]]
@@ -137,20 +149,27 @@ class Repo(unittest.TestCase):
     def push(self, *refs):
         git(self.root, "push", "-q", "origin", *refs)
 
-    def generate(self, root, out, branch, log=None):
+    def generate(self, tools, out, branch, arguments=(), log=None):
         """`homm2 clean --publish` of a tree that holds only src/a.cpp."""
+        options = dict(zip(arguments[::2], arguments[1::2]))
+        made_from = Path(options.get("--classic-from", tools))
         (out / "src").mkdir(parents=True)
         (out / clean_source.GENERATED_MARKER).write_text(clean_source.GENERATED_MARKER_CONTENT)
-        (out / "README.md").write_text(f"```text\n{SOURCE}\n```\n")
-        (out / "src/a.cpp").write_text(git(root, "show", "HEAD:src/a.cpp") + "\n")
+        (out / "README.md").write_text(f"```text\n{branch}\n```\n")
+        (out / "src/a.cpp").write_text(git(made_from, "show", "HEAD:src/a.cpp") + "\n")
         with contextlib.redirect_stdout(io.StringIO()):
-            clean_source.publish(out, branch, source_root=root)
+            clean_source.publish(out, branch, source_root=made_from,
+                                 publish_parent=options.get("--publish-parent"))
 
     def generated(self):
         """The source branch's new tip, exported from the current decomp commit."""
         with tempfile.TemporaryDirectory() as scratch:
             self.generate(self.root, Path(scratch).resolve() / "tree", SOURCE)
         return self.git.commit(f"refs/heads/{SOURCE}")
+
+    def export(self, name, push=False, runner=passed):
+        return ripple.export(self.root, self.graph, name, push=push, fetch_first=False,
+                             log=self.log(), generate=self.generate, runner=runner)
 
     def edges(self):
         tips, edges = ripple.collect(self.git, self.graph)
@@ -196,7 +215,8 @@ class StatusTests(Repo):
         git(self.root, "branch", ENGINE, self.generated())
         git(self.root, "branch", "new-world", ENGINE)
         git(self.root, "branch", "decomp-pol-2.0")
-        self.push(DECOMP, SOURCE, ENGINE, "new-world", "decomp-pol-2.0")
+        self.export("classic")
+        self.push(DECOMP, SOURCE, CLASSIC, ENGINE, "new-world", "decomp-pol-2.0")
         out = Lines()
         self.assertEqual(ripple.status(self.git, self.graph, fetch_first=True, as_json=False,
                                        out=out), 0, out.text())
@@ -342,8 +362,7 @@ class ExportTests(Repo):
             self.checked.append((check.name, tree.name))
             return passed(check, tree, log)
 
-        return ripple.export(self.root, self.graph, push=push, fetch_first=False,
-                             log=self.log(), generate=self.generate, runner=runner or record)
+        return self.export("source", push, runner or record)
 
     def test_refuses_a_dirty_checkout_and_another_branch(self):
         (self.root / "notes.txt").write_text("x\n")
@@ -417,17 +436,49 @@ class ExportTests(Repo):
         self.assertEqual(self.git.commit(f"refs/heads/{SOURCE}"), source)
         self.assertTrue(any((self.root / "build/ripple").glob("export-*/clone")))
 
+    def test_the_classic_view_is_made_from_the_exported_source(self):
+        self.commit("more", {"src/a.cpp": "a2\n"})
+        with self.assertRaisesRegex(ripple.RippleError, "exists neither locally"):
+            self.export("classic")
+        self.assertEqual(self.export("source"), 0)
+        source = self.git.commit(f"refs/heads/{SOURCE}")
+        self.assertEqual(self.export("classic"), 0)
+        classic = self.git.commit(f"refs/heads/{CLASSIC}")
+        self.assertEqual(ripple.recorded_source(self.git, classic), source)
+        self.assertEqual(git(self.root, "show", f"{CLASSIC}:src/a.cpp"), "a2")
+        self.assertIn(f"from {SOURCE} ", git(self.root, "log", "-1", "--format=%s", CLASSIC))
+        edges, _ = self.edges()
+        self.assertEqual(edges["classic"].state, "level")
+        # Source is not up to date with the generator's checkout any more.
+        self.commit("and more", {"src/a.cpp": "a3\n"})
+        with self.assertRaisesRegex(ripple.RippleError, "export source first"):
+            self.export("classic")
+        self.assertEqual(self.export("source"), 0)
+        self.assertEqual(self.export("classic"), 0)
+        self.assertEqual(self.git.commit(f"refs/heads/{CLASSIC}^"), classic)
+        self.assertEqual(len(git(self.root, "worktree", "list").splitlines()), 1)
+
+    def test_a_classic_push_waits_for_the_source_push(self):
+        self.push(DECOMP)
+        self.assertEqual(self.export("source"), 0)
+        with self.assertRaisesRegex(ripple.RippleError, f"push {SOURCE} first"):
+            self.export("classic", push=True)
+
 
 class ConfigTests(unittest.TestCase):
     def test_the_repository_config_loads(self):
         graph = ripple.load_file(Path(__file__).resolve().parents[3])
-        export = graph.only("export")
-        self.assertEqual(export.down.ref, SOURCE)
+        export = graph.edge_into(SOURCE, "export")
         self.assertEqual({c.upstream for c in export.checks}, {True, False})
         for branch, upstream in ((ENGINE, "source"), ("new-world", "engine"),
                                  ("new-world-ironfist", "new-world")):
             edge = graph.edge_into(branch, "merge")
             self.assertEqual(edge.up.key, upstream)
+            self.assertTrue(edge.checks)
+        for name, generator in (("classic", DECOMP), ("source-pol", "decomp-pol-2.0"),
+                                ("classic-pol", "decomp-pol-2.0")):
+            edge = graph.edge_into(name, "export")
+            self.assertEqual(graph.generator(edge).ref, generator)
             self.assertTrue(edge.checks)
         with self.assertRaisesRegex(ripple.RippleError, "nothing is carried to decomp-pol-2.0"):
             graph.edge_into("decomp-pol-2.0", "merge")

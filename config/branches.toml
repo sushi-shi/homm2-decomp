@@ -2,14 +2,15 @@
 # downstream (docs/tooling/ripple.md, .agents/skills/ripple/SKILL.md).
 #
 #   decomp --export--> source --merge--> engine --merge--> new-world
-#      |                                   |                 |
-#      +--report--> Price of Loyalty       +-- Ironfist*     +-- Ironfist
-#      +--report--> classic
+#      |                 |                 |                 |
+#      |                 +--> classic      +-- Ironfist*     +-- Ironfist
+#      +--report--> pol --export--> source-pol --export--> classic-pol
 #
 # An asterisk marks a planned variant.
 # A branch is `ref = "<branch name>"`, or `planned = true` until it exists.
 # An edge's kind says how its downstream branch takes the upstream's work:
-#   export  generated from the upstream (`homm2 clean --publish`)
+#   export  generated from the upstream (`homm2 clean --publish`). `clean` adds
+#           arguments; `{upstream}` is a checkout of the upstream branch
 #   merge   merges the upstream tip
 #   none    shares history but is not kept in step; reported only
 # A check is a command (`run`) that has to succeed. It runs in a fresh checkout
@@ -52,15 +53,15 @@ about = "Generated C++ of Price of Loyalty 2.0"
 
 [branch.classic]
 ref = "classic-gold-2.1-buka"
-about = "The Gold 2.1 source written out in Russian, for reading only"
+about = "The Gold 2.1 source with integer enums and its text written out in Russian"
 
 [branch.classic-pol]
 ref = "classic-pol-2.0"
-about = "The Price of Loyalty source with integer enums, for reading only"
+about = "The Price of Loyalty source with integer enums"
 
 [branch.source-ironfist]
 ref = "source-ironfist"
-about = "The first port of Project Ironfist, replaced by new-world-ironfist"
+about = "The first port of Project Ironfist; new-world-ironfist is the maintained one"
 
 [[edge]]
 from = "decomp"
@@ -87,6 +88,16 @@ run = ["nix", "build", "--no-link", ".#all"]
 [[edge.check]]
 name = "game and editor, English"
 run = ["nix", "build", "--no-link", ".#all-en"]
+
+[[edge]]
+from = "source"
+to = "classic"
+kind = "export"
+clean = ["--classic-from", "{upstream}", "--classic-russian"]
+
+[[edge.check]]
+name = "game and editor"
+run = ["nix", "build", "--no-link", ".#all"]
 
 [[edge]]
 from = "source"
@@ -134,23 +145,24 @@ note = "another edition with its own compiler and tools; nothing is carried to i
 [[edge]]
 from = "pol"
 to = "source-pol"
-kind = "none"
-note = "exported by hand from a decomp-pol-2.0 checkout"
+kind = "export"
+
+[[edge.check]]
+name = "game"
+run = ["nix", "build", "--no-link", "."]
 
 [[edge]]
-from = "decomp"
-to = "classic"
-kind = "none"
-note = "a copy for reading; nothing builds or merges it"
-
-[[edge]]
-from = "pol"
+from = "source-pol"
 to = "classic-pol"
-kind = "none"
-note = "a copy for reading; nothing builds or merges it"
+kind = "export"
+clean = ["--classic-from", "{upstream}"]
+
+[[edge.check]]
+name = "game"
+run = ["nix", "build", "--no-link", "."]
 
 [[edge]]
 from = "new-world"
 to = "source-ironfist"
 kind = "none"
-note = "replaced by new-world-ironfist; nothing is carried to it"
+note = "stays as the first port was; new-world-ironfist takes the changes"
