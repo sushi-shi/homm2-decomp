@@ -1,12 +1,76 @@
-# homm2-decomp
+# homm2-decomp: The Price of Loyalty 2.0
 
-C++ reconstruction of **Heroes of Might and Magic II — The Price of Loyalty 2.0**
-(`HEROES2W.EXE`, New World Computing, 1997), built with the pinned MSVC 4.2
-toolchain under Wine. It is the only HoMM2 build that ships a **CodeView NB09**
-debug stream: that stream proves retained public names and start RVAs only;
-sizes, helpers, types, classes and vtables are reconstructed from executable
-bytes, relocations and reviewed manifests. Retail bytes are authoritative.
-Supply your own executable and game assets.
+This branch reconstructs the C++ source of Heroes of Might and Magic II with its
+add-on The Price of Loyalty, version 2.0 from 1997, from the released Windows
+program. Built with the original compiler, about three quarters of the functions
+are identical to the original, and so is all of the data. The
+[scores](#match-status) are below.
+
+It is the only Heroes II program known to us that still has a list of its
+original function names. [What that list proves](docs/codeview-contents.md)
+
+`decomp-pol-2.0` has the source with the original addresses, the evidence behind
+it and the tools that compare it with the original.
+
+**To play the game on Linux, Windows or in the browser, use
+[`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world). To read or build this version, use
+[`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0).**
+
+You need your own copy of the original program. The repository contains no game
+files.
+
+## Branches
+
+| Branch | Contents |
+| --- | --- |
+| `decomp-pol-2.0` | The reconstruction of version 2.0, its evidence and tools |
+| [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0) | The same source without the tools, generated from this branch |
+| [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0) | That source with plain integer enums |
+| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka) | The reconstruction of Gold 2.1, the default branch. It is identical to its original. |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | The port to Linux, Windows and the browser, built on Gold 2.1 |
+
+A fix that also applies to Gold 2.1 is made there separately.
+[How the branches belong together](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md)
+
+## Getting started
+
+You need [Nix](https://nixos.org/download) with flakes enabled and
+`HEROES2W.EXE` of version 2.0.
+
+```sh
+mkdir -p build/orig
+cp /path/to/HEROES2W.EXE build/orig/
+nix develop .#build
+gh auth login        # for the compiler download
+homm2 init
+```
+
+Then build the program and compare it with yours:
+
+```sh
+homm2 build     # compile and score every function
+homm2 link      # link the program
+homm2 status    # print the scores
+```
+
+Everything these commands write is in `build/`, which Git ignores, except for
+the scores below.
+
+## Working on a function
+
+Most functions have a claim such as `VA(0x004204c0, 0x86)` with the address and
+the size of the original. The commands take
+the address without the base `0x00400000`. To compare a function with the
+original, look at what is known about it, change the source and build again:
+
+```sh
+homm2 sema rva 0x000204c0                   # its name, its place in the source and its score
+homm2 sema disasm 0x000204c0 --diff --lite  # what differs from ours
+homm2 build
+```
+
+The full method is in [docs/workflow.md](docs/workflow.md), and the rules are in
+[AGENTS.md](AGENTS.md).
 
 <!-- match-score:start -->
 ## Match status
@@ -25,72 +89,22 @@ _**Functions exact** = byte-identical now. **Functions exact-max** = observed at
 
 <!-- match-score:end -->
 
-## Branches
-
-```text
-decomp-pol-2.0 (you are here) ----> decomp-gold-2.1-buka
-    |                                   |
-    +------------------+                +------------------------+
-    |                  |                |                        |
-    v                  v                v                        v
-source-pol-2.0     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-buka
-    |                                   |
-    +-----------------+-----------------+
-                      |
-                      v
-                    port --------> source-ironfist --------> port-ironfist
-```
-
-- [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches) — Price of Loyalty 2.0 `HEROES2W.EXE` (1997), VC4.2
-- [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) — Clean source, PoL 2.0
-- [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) — Reading view, PoL 2.0
-- [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) — Gold 2.1 (Buka) game and editor, byte-identical
-- [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) — Clean source, Gold 2.1 (ru/en)
-- [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches) — Reading view, UTF-8 Russian
-- [`port`](https://github.com/sushi-shi/homm2-decomp/tree/port#branches) — Native port: Linux, Windows, browser
-- [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) — Project Ironfist on the source
-- [`port-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/port-ironfist#branches) — Project Ironfist on the port
-
-## Quickstart
-
-With Nix flakes enabled, run from the repository root:
-
-```sh
-nix develop .#build
-homm2 init                     # stage build/orig/HEROES2W.EXE, fetch the toolchain, delink
-homm2 build
-homm2 link
-homm2 status
-```
-
-Copy your `HEROES2W.EXE` to `build/orig/` first. Retail inputs, the toolchain,
-Wine state and generated reports stay in ignored `build/`.
-
-## Versions
-
-Gold 2.1 and the Buka release are reconstructed on `decomp-gold-2.1-buka`; its
-[version ledger](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/version-changes.md)
-records what changed after Price of Loyalty 2.0.
-
 ## Documentation
 
-- [Workflow](docs/workflow.md): layout, commands, toolchain and `homm2 sema`
-- [Toolchain](docs/toolchain-vc42.md) and [native link](docs/native-link-pipeline.md)
-- [Build gates](docs/build-asserts.md)
-- [Documentation index](docs/README.md); contributor rules and verification
-  commands are in [AGENTS.md](AGENTS.md)
+- [All pages](docs/README.md)
+- [The compiler and how it was identified](docs/toolchain-vc42.md)
+- [How the program is linked](docs/native-link-pipeline.md)
+- [What each check asserts](docs/build-asserts.md)
+- [What changed in Gold 2.1](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/versions/gold-2.1-buka.md)
 
-## Trust and provenance
+## Pinned executables
 
-Most reconstruction work was produced with GPT-5.6 Sol and Claude Fable 5.0. An exact function is
-still independently checkable against retail bytes and ordered relocations, so accepting it does
-not require trusting the model's prose or intent. The cross-platform port is a semantic rewrite,
-not a byte-matching result, and therefore still requires ordinary code review and play-testing.
+| File | Version | Compiler |
+| --- | --- | --- |
+| `HEROES2W.EXE` | The Price of Loyalty 2.0, English, 1997, with a list of its function names | Visual C++ 4.2 |
 
 ## License
 
-Project-authored reconstruction source and tooling are dedicated to the public
-domain under [CC0 1.0](LICENSE), to the extent the contributors can do so.
-Files carrying separate copyright or license notices retain those terms. No
-binary game assets are stored in this repository; retail inputs and build
-outputs incorporating them are not covered by this dedication.
+The project's own source and tools are [CC0 1.0](LICENSE). Files with their
+own notices, such as those in `vendor/`, keep their terms. The original
+program, the compiler and the game's data are not covered.

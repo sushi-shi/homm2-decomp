@@ -57,3 +57,10 @@ future plan, or negative experiment evidence that prevents repeated work. Remove
 only a completed campaign report, duplicates an authoritative document, or describes a live
 queue/checkpoint as though it were permanent. Source comments, versioned config, and generated
 reports remain authoritative for current function and linker status.
+
+## Trust and provenance
+
+Most reconstruction work was produced with GPT-5.6 Sol and Claude Fable 5.0. An exact function is
+still independently checkable against retail bytes and ordered relocations, so accepting it does
+not require trusting the model's prose or intent. The cross-platform port is a semantic rewrite,
+not a byte-matching result, and therefore still requires ordinary code review and play-testing.
