@@ -15,7 +15,7 @@ cmake --preset linux            # presets: linux, wasm (emcmake, in .#web)
 cmake --build --preset linux
 HOMM2_DATA=DIR build/linux/homm2
 ctest --test-dir build/linux    # synthetic fixtures, no game data
-nix flake check                 # native, sanitized, windows, windows-tests, web, ...
+nix flake check                 # native, sanitized (both also -fixed), windows, web, ...
 nix build .#homm2-windows       # also .#homm2-linux, .#homm2-web, .#homm2-sanitized
 HOMM2_DATA=DIR nix run          # the launcher; .#web packs and serves the page
 ```
@@ -41,8 +41,11 @@ HOMM2_DATA=DIR nix run          # the launcher; .#web packs and serves the page
 
 ## Branch rules
 
-- Stay faithful to retail behaviour; `docs/retail-divergences.md` lists what must
-  differ. A change that alters a retail outcome updates it in the same commit.
+- Stay faithful to retail behaviour. Keep its bugs in the default build: put a fix
+  inside `#if HOMM2_FIX_BUGS` and list it in `docs/optional-fixes.md`. Only what
+  the port cannot run without, such as a read outside an array, is changed for
+  both settings, with the reason in `docs/retail-divergences.md`. Update the page
+  in the same commit, and test both settings (`-DHOMM2_FIX_BUGS=ON`).
 - A small C++ improvement that keeps the original behaviour belongs on
   `engine-gold-2.1-buka`, and a mistake in the reconstruction, a name or a text
   on `decomp-gold-2.1-buka`. `source-gold-2.1-buka` is the generated reference

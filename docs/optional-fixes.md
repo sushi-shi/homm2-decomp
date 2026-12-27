@@ -1,22 +1,22 @@
 # Optional bug fixes
 
-`HOMM2_FIX_BUGS` turns on all the fixes below together, for the game and the
-editor. It is off by default, and then both programs keep the bugs of the
-original.
+`HOMM2_FIX_BUGS` turns on all the fixes below together. It is off by default, and
+then New World keeps these bugs of the original.
 
-Build the two versions and give them copies of the same save to compare them:
+Play both versions with copies of the same save to compare them:
 
 ```sh
-nix build .#all-en -o original
-nix build .#all-en-fixed -o fixed
+HOMM2_DATA=/path/to/heroes2 nix run .         # the bugs of the original
+HOMM2_DATA=/path/to/heroes2 nix run .#fixed   # without them
 ```
 
-Leave out `-en` for the Russian programs. Without Nix, `python3 build.py`
-builds the original behaviour and `python3 build.py --fix-bugs` the fixed one.
-In another build system define `HOMM2_FIX_BUGS=1` for every source file.
+`nix build .#homm2-linux-fixed`, `.#homm2-windows-fixed` and `.#homm2-web-fixed`
+build the fixed programs, and `programs.homm2.fixBugs = true` chooses it on
+NixOS. With CMake, add `-DHOMM2_FIX_BUGS=ON`. `nix flake check` tests both.
 
-In a network game all players should use the same setting. Some fixes change what
-the computer players decide.
+The [engine branch](https://github.com/sushi-shi/homm2-decomp/blob/engine-gold-2.1-buka/docs/optional-fixes.md)
+has the same switch and a few fixes more. Those are for places that the port
+cannot copy, so here they are [always there](retail-divergences.md).
 
 The file named in a row is the place of the `#if`.
 
@@ -41,13 +41,11 @@ The file named in a row is the place of the `#if`.
 
 | Fix | How to see it | Off | On |
 | --- | --- | --- | --- |
-| Creatures that look left ([IconRle.h](../include/BASE/IconRle.h), used by the five mirrored drawing functions) | Attack beside a creature that looks left, or put a dragon at the edge of the battlefield. | A line of one colour or of shadow that crosses the edge of the redrawn rectangle is left out. The background shows through the creature. | The visible part of the line is drawn. |
+| Creatures that look left ([ImageDecode.cpp](../src/BASE/ImageDecode.cpp)) | Attack beside a creature that looks left, or put a dragon at the edge of the battlefield. | A line of one colour or of shadow that crosses the edge of the redrawn rectangle is left out. The background shows through the creature. | The visible part of the line is drawn. |
 | Recoloured and rippling creatures ([ICON.cpp](../src/BASE/ICON.cpp)) | Fight beside a petrified creature or a mirror image. | They are drawn whole although only a part of the background was restored. Their shadow gets darker with every picture, and they cover creatures in front of them. | They are drawn inside the restored rectangle, like all the others. |
 | Numbers of a stack ([ARMY.cpp](../src/SOURCE/ARMY.cpp)) | Attack with two stacks standing side by side and move the mouse over them. | The digits are drawn past the redrawn rectangle and leave white marks on the creature in front. | The digits stop at the rectangle, like the bar under them. |
 | Background after a move ([DRAWING.cpp](../src/SOURCE/DRAWING.cpp)) | Move a stack and follow the edge of the changing area. | The whole picture in memory becomes bare ground, but only one rectangle gets its creatures back. Strips of ground can show until the next full picture. | Only the rectangle is restored. |
-| Rays at a near target ([SPELLS.cpp](../src/SOURCE/SPELLS.cpp)) | Cast Disrupting Ray with a hero at a stack right beside them. | With room for one picture only, the game takes picture −1, which is the memory before the first one. | It takes the first picture. |
 | Genies ([ARMY.cpp](../src/SOURCE/ARMY.cpp)) | Let genies halve an enemy stack. | "Genie destroy half the enemy troops!" for one and "Genies destroys" for more. | "Genie destroys" and "Genies destroy". |
-| Red bolt ([SPELLS.cpp](../src/SOURCE/SPELLS.cpp)) | No spell uses this colour. | A colour of 128 or more is looked up before the table. | It is looked up in the table. |
 
 ## Campaigns
 
@@ -61,16 +59,14 @@ The file named in a row is the place of the `#if`.
 | Fix | How to see it | Off | On |
 | --- | --- | --- | --- |
 | Text after a hyphen ([FONT.cpp](../src/BASE/FONT.cpp)) | Show a text that starts with a long word with a hyphen in a window that is too narrow for the word. | The text ends at the hyphen. | The rest follows on the next line. |
-| Width of a text with two lines ([FONT.cpp](../src/BASE/FONT.cpp)) | Call `font::LineWidth` with a line break. The game never does. | Never returns. | Returns the width of the first line. |
 | First step of a fading window ([WINMGR.cpp](../src/BASE/WINMGR.cpp)) | Watch the first picture of a fade. | It has no delay. | It waits as long as the others. |
-| Mouse pointer of a new installation ([Misc.cpp](../src/BASE/Misc.cpp)) | Delete the settings and start the game. | The pointer is black and white. | The pointer is in colour. |
+| Mouse pointer of a new installation ([configTypes.h](../include/SOURCE/configTypes.h)) | Start the game without `HEROES2.CFG`. | The pointer is black and white. | The pointer is in colour. |
 | Black and white pointer ([MOUSEMGR.cpp](../src/BASE/MOUSEMGR.cpp)) | Choose the black and white pointer and move from the map into a battle. | If both pointers have the same number, the old picture stays. | The picture changes. |
 
 ## Network
 
+Network games do not work here yet.
+
 | Fix | How to see it | Off | On |
 | --- | --- | --- | --- |
-| Choosing who controls the map ([ADVMGR.cpp](../src/SOURCE/ADVMGR.cpp)) | Play on when the current player has been beaten. | The search for the next player looks at the same one for ever. | It goes on to the next one. |
 | Numbers of received messages ([REMOTE.cpp](../src/SOURCE/REMOTE.cpp)) | Start a second network game without leaving the program. | Only 30 of the 120 bytes are cleared. A message of the new game can be taken for an old one. | All of them are cleared. |
-| A message that cannot be sent ([Wsnetwin.cpp](../src/SOURCE/Wsnetwin.cpp)) | Pull the network cable during a TCP/IP game. | The game tries again for ever. | It gives up after 20 tries and reports the error. |
-| Changes of a save ([GAME.cpp](../src/SOURCE/GAME.cpp)) | Let the turn of one player make the save longer or shorter. | The length of the end is taken from the old save. The end of a longer save is lost, and a shorter one is read past its end. | The length is taken from the new save. |
