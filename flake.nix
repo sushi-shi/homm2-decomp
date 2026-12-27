@@ -362,7 +362,7 @@
         };
       }) { };
       # The game as a NixOS or home-manager option set. `edition` picks the
-      # programs; port-ironfist offers its own edition the same way.
+      # programs; new-world-ironfist offers its own edition the same way.
       editions = system: { gold = self.packages.${system}.default; };
       module = target: { config, lib, pkgs, ... }:
         let
@@ -376,7 +376,7 @@
               default = "gold";
               description = ''
                 The programs to install: gold (Heroes II Gold 2.1, the `heroes2` launcher).
-                Project Ironfist is the ironfist edition of the port-ironfist branch.
+                Project Ironfist is the ironfist edition of the new-world-ironfist branch.
               '';
             };
             game = lib.mkOption {

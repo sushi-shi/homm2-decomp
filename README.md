@@ -1,4 +1,4 @@
-# Heroes of Might and Magic II — native port
+# Heroes of Might and Magic II: New World
 
 A Linux, Windows and browser port of Heroes of Might and Magic II Gold 2.1
 (Buka), built from the reconstructed C++ source. Supply your own copy of the
@@ -7,28 +7,34 @@ game; game data is not bundled.
 ## Branches
 
 ```text
-decomp-pol-2.0 -------------------> decomp-gold-2.1-buka
-    |                                   |
-    +------------------+                +------------------------+
-    |                  |                |                        |
-    v                  v                v                        v
-source-pol-2.0     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-buka
-    |                                   |
-    +-----------------+-----------------+
-                      |
-                      v
-                    port (you are here) --------> source-ironfist --------> port-ironfist
+decomp-gold-2.1-buka
+    | export
+    v
+source-gold-2.1-buka
+    | merge
+    v
+engine-gold-2.1-buka
+    | merge
+    v
+new-world (you are here)
+    | merge
+    v
+new-world-ironfist
 ```
 
-- [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches) — Price of Loyalty 2.0 `HEROES2W.EXE` (1997), VC4.2
-- [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) — Clean source, PoL 2.0
-- [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) — Reading view, PoL 2.0
-- [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) — Gold 2.1 (Buka) game and editor, byte-identical
-- [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) — Clean source, Gold 2.1 (ru/en)
-- [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches) — Reading view, UTF-8 Russian
-- [`port`](https://github.com/sushi-shi/homm2-decomp/tree/port#branches) — Native port: Linux, Windows, browser
-- [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) — Project Ironfist on the source
-- [`port-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/port-ironfist#branches) — Project Ironfist on the port
+| Branch | Contents |
+| --- | --- |
+| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) | The reconstruction of the Gold 2.1 (Buka) game and scenario editor, byte-identical, with its evidence and tools |
+| [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) | The same source without the tools, in English and Russian. Generated from the branch above. |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka#branches) | Small C++ improvements. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world#branches) | Large refactors and the native port: Linux, Windows and the browser |
+| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist#branches) | Project Ironfist on the native port |
+| [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) | The first port of Project Ironfist, replaced by the branch above |
+| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches), [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) | The reconstruction of Price of Loyalty 2.0 (1997) and the source generated from it |
+| [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches), [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) | Copies of the two sources for reading, with plain integer enums. The Gold one has its text in Russian. |
+
+A change starts on the branch that owns it and reaches the ones below it in
+this order. [How changes move between branches](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md)
 
 ## Play on Linux
 
@@ -36,7 +42,7 @@ On x86_64 Linux with Nix flakes enabled, point `HOMM2_DATA` at an installed game
 directory, the one that contains `DATA`:
 
 ```sh
-HOMM2_DATA=/path/to/heroes2 nix run github:sushi-shi/homm2-decomp/port
+HOMM2_DATA=/path/to/heroes2 nix run github:sushi-shi/homm2-decomp/new-world
 ```
 
 A Gold or Price of Loyalty installation works: `DATA/HEROES2.AGG` and
@@ -63,13 +69,13 @@ English data:
 ```sh
 HOMM2_DATA=/path/to/heroes2-english \
 HOMM2_LOCALE_DATA=/path/to/heroes2-buka \
-HOMM2_LANGUAGE=ru nix run github:sushi-shi/homm2-decomp/port
+HOMM2_LANGUAGE=ru nix run github:sushi-shi/homm2-decomp/new-world
 ```
 
 With `nix run`, pass game options after `--`. For example:
 
 ```sh
-HOMM2_DATA=/path/to/heroes2 nix run github:sushi-shi/homm2-decomp/port -- /I0
+HOMM2_DATA=/path/to/heroes2 nix run github:sushi-shi/homm2-decomp/new-world -- /I0
 ```
 
 | Option | Purpose |
@@ -92,7 +98,7 @@ Add the port and a local folder holding your copy of the game to your flake
 inputs:
 
 ```nix
-inputs.homm2.url = "github:sushi-shi/homm2-decomp/port";
+inputs.homm2.url = "github:sushi-shi/homm2-decomp/new-world";
 inputs.homm2-game = {
   url = "path:/path/to/heroes2";
   flake = false;
@@ -160,7 +166,7 @@ Display settings persist between runs; see
 
 ## Build from source
 
-From the `port` branch:
+From the `new-world` branch:
 
 ```sh
 nix develop
@@ -234,12 +240,12 @@ list automatically.
 
 ## Windows (native)
 
-For a GOG installation of Heroes II Gold, build the `port` branch on Linux or
+For a GOG installation of Heroes II Gold, build the `new-world` branch on Linux or
 in WSL with Nix. The port uses your installed game data. You can skip the
 reconstruction steps, including `homm2 init` and the Buka executable.
 
 ```sh
-nix build github:sushi-shi/homm2-decomp/port#homm2-windows
+nix build github:sushi-shi/homm2-decomp/new-world#homm2-windows
 ls result/bin        # HMM2PL.exe  lang/
 ```
 
@@ -282,6 +288,19 @@ under Wine from a folder laid out like the one above.
   behavior
 - [Intentional retail divergences](docs/retail-divergences.md): what only this
   port changes
+
+## Contributing
+
+Send large refactors and work on the platforms to `new-world`. Say which systems
+you tested and how you checked that the game still behaves the same.
+
+| Branch | What to send there |
+| --- | --- |
+| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka) | Mistakes in the reconstruction, its names and its texts |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements that keep the original behavior |
+| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist) | Project Ironfist |
+
+The first two reach this branch by merges.
 
 ## License
 

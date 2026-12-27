@@ -1,8 +1,11 @@
-# Heroes of Might and Magic II: `port`
+# Heroes of Might and Magic II: New World
 
-This branch ports Heroes of Might and Magic II Gold 2.1 (Buka) to Linux, Windows
-and the browser. It is built from `source-gold-2.1-buka` and `source-pol-2.0`,
-the editions' clean C++ sources, with SDL3 in place of Windows.
+`new-world` takes large refactors and the native port of Heroes of Might and
+Magic II Gold 2.1 (Buka) to Linux, Windows and the browser, with SDL3 in place of
+the Windows libraries. Preserve the original gameplay. Check the behavior that a
+change could affect. For example, keep the order of random draws when
+reorganizing combat code, and the on-disk field widths when changing a save
+reader.
 
 ## Build, run and test
 
@@ -38,9 +41,18 @@ HOMM2_DATA=DIR nix run          # the launcher; .#web packs and serves the page
 
 ## Branch rules
 
-- `port` and the edition sources (`source-gold-2.1-buka`, `source-pol-2.0`) stay
-  faithful to retail behaviour; `docs/retail-divergences.md` lists what must differ.
-- `source-ironfist` and `port-ironfist` fix bugs as normal code.
+- Stay faithful to retail behaviour; `docs/retail-divergences.md` lists what must
+  differ. A change that alters a retail outcome updates it in the same commit.
+- A small C++ improvement that keeps the original behaviour belongs on
+  `engine-gold-2.1-buka`, and a mistake in the reconstruction, a name or a text
+  on `decomp-gold-2.1-buka`. `source-gold-2.1-buka` is the generated reference
+  for the original game. Project Ironfist belongs on `new-world-ironfist`.
+- `engine-gold-2.1-buka` is merged into this branch with
+  [`homm2 ripple merge new-world`](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md#merge)
+  from a checkout of `decomp-gold-2.1-buka`; `nix flake check` has to pass. Adapt
+  incoming fixes to the code here. The scenario editor, the Windows sound, movie
+  and network code and the Ninja build were removed: when a merge brings a change
+  to such a file, delete it again.
 - Windows builds stay fully static: `HMM2PL.exe` imports only Windows' own DLLs.
 - Merge only changes that add no new complexity.
 - Don't commit game data or retail binaries.

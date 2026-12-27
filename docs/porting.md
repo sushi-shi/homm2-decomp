@@ -1,14 +1,15 @@
 # Native port
 
-The maintained branch chain is:
+A change passes through the branches in this order:
 
 ```text
-decomp-gold-2.1-buka -> source-gold-2.1-buka -> port -> source-ironfist
+decomp-gold-2.1-buka -> source-gold-2.1-buka -> engine-gold-2.1-buka -> new-world -> new-world-ironfist
 ```
 
-`port` is the portable Gold 2.1 line. Matching-only changes stay on the
-decomp branches; portable platform, localization, and runtime changes belong
-here and flow onward to `source-ironfist`.
+`new-world` is the portable Gold 2.1 line. Matching-only changes stay on the
+decomp branch, and small C++ improvements that keep the original behavior belong
+on the engine. Platform, localization and runtime changes belong here and flow
+onward to `new-world-ironfist`.
 
 Proven retail defects and deliberately replaced subsystems are tracked in
 [Intentional retail divergences](retail-divergences.md).
@@ -93,7 +94,7 @@ and crash reports go there instead of SDL's preference folder. The store copy
 is read-only and never written. The package overrides as
 `.override { game = ...; locale = "ru"; stateName = "..."; }`; the module's
 options (`programs.homm2.game`, `.locale`, `.package`, and `.edition`, which
-only offers `gold` here; `port-ironfist` provides `ironfist`) do the same.
+only offers `gold` here; `new-world-ironfist` provides `ironfist`) do the same.
 The bare program stays available as `nix run .#native`.
 
 ## Web
