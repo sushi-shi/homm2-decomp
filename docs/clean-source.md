@@ -145,8 +145,8 @@ which presents the enum type while retaining each audited field width.
 ## Classic view
 
 `--classic-from` keeps the supplied clean project's sources and changes only
-their legacy type presentation; it leaves out the build files (the flake, Ninja
-graph, the runner and `.gitignore`), since classic is for reading. Domains
+their type presentation, so the classic tree builds with the same files and the
+same commands. Domains
 reconstructed through `H2_ENUM_CLASS_*` become anonymous enums with integer
 typedefs, packed fields become their proven storage type, and strict-only
 index, storage, and operator helpers disappear.
@@ -156,9 +156,8 @@ public type is `i32` but whose serialized fields are narrower. Remaining scoped
 enums become integer typedefs with prefixed constants, avoiding name collisions
 without requiring `enum class`. Inline assembly is copied unchanged.
 
-The Gold/Buka classic branch is a reading view, not a supported build target.
+The classic view of Gold 2.1 is made on `decomp-gold-2.1-buka`.
 With `--classic-russian`, retail `\\xNN` byte escapes inside literals are decoded
 as Windows-1251 and rendered as ordinary Russian text in UTF-8 C/C++ files. This
 keeps the source readable both locally and on UTF-8-only source hosts such as
-GitHub. Runtime byte preservation belongs to the decompilation and source
-branches; the classic view deliberately optimizes presentation for readers.
+GitHub.

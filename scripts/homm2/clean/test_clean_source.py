@@ -581,27 +581,21 @@ class CleanSourcePublishSafetyTests(unittest.TestCase):
         (output / "README.md").write_text("# Generated source\n")
         return repo, output
 
-    def test_generated_readme_marks_the_published_branch(self):
-        readme = """# Generated source
-
-```text
-decomp-pol-2.0 -------------------> decomp-gold-2.1-buka
-    |                                   |
-    v                                   v
-source-pol-2.0     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-buka
-```
-"""
-        for branch in sorted(clean_source.GENERATED_BRANCHES):
-            with self.subTest(branch=branch):
-                marked = clean_source._mark_readme_branch(readme, branch)
-                self.assertEqual(marked.count("(you are here)"), 1)
-                self.assertIn(f"{branch} (you are here)", marked)
-
-        source = clean_source._mark_readme_branch(readme, "source-pol-2.0")
-        classic = clean_source._mark_readme_branch(source, "classic-pol-2.0")
-        self.assertEqual(classic.count("(you are here)"), 1)
-        self.assertIn("classic-pol-2.0 (you are here)", classic)
-        self.assertNotIn("source-pol-2.0 (you are here)", classic)
+    def test_classic_keeps_the_files_the_source_builds_with(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            source, out = Path(scratch) / "source", Path(scratch) / "classic"
+            build_files = ("build.ninja", "flake.lock", "flake.nix", "run-game.sh", ".gitignore")
+            (source / "src").mkdir(parents=True)
+            for name in build_files:
+                (source / name).write_text(f"# {name}\n")
+            (source / "README.md").write_text("the source's own\n")
+            (source / "src/A.cpp").write_text("int a;\n")
+            for command in (("init", "-q"), ("add", "-A")):
+                subprocess.run(("git", *command), cwd=source, check=True)
+            clean_source.generate_classic(source, out)
+            for name in build_files:
+                self.assertEqual((out / name).read_text(), f"# {name}\n")
+            self.assertIn("classic view", (out / "README.md").read_text())
 
     def test_publish_refuses_a_non_generated_branch(self):
         with tempfile.TemporaryDirectory() as directory:

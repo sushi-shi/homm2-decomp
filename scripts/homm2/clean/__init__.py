@@ -19,6 +19,5 @@ project/ is deliberately NOT this repository's flake: that one provisions wine,
 MSVC 4.2, Ghidra, objdiff and the delinker, and the published branch must need
 none of it. Its flake knows only clang and ninja.
 
-Output feeds source-pol-2.0 and classic-pol-2.0, and through the former,
-master-pol-2.0 and ironfist-pol-2.0.
+Output feeds source-pol-2.0 and classic-pol-2.0.
 """
