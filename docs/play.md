@@ -5,7 +5,8 @@ From nothing to a playable rebuilt executable:
 ```sh
 # 0. prerequisites: nix (with flakes), a legally obtained Buka HMM2PL.exe,
 #    and a legally obtained game install (DATA/, MAPS/, the middleware DLLs)
-git clone <this repo> && cd homm2-decomp
+git clone --branch decomp-gold-2.1-buka https://github.com/sushi-shi/homm2-decomp
+cd homm2-decomp && mkdir -p build/orig
 cp /path/to/HMM2PL.exe build/orig/          # the retail control image
 nix develop .#build
 homm2 init                                  # fetch pinned toolchain, delink

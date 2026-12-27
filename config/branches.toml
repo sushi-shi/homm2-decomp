@@ -25,7 +25,7 @@ about = "Byte-exact Gold 2.1 (Buka) reconstruction, evidence and matching tools"
 
 [branch.source]
 ref = "source-gold-2.1-buka"
-about = "Generated C++ of the game and the scenario editor. Never edit by hand."
+about = "Generated C++ of the game and the scenario editor, and GitHub's default branch. Never edit by hand."
 
 [branch.engine]
 ref = "engine-gold-2.1-buka"

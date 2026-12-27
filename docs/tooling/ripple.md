@@ -11,6 +11,18 @@
 
 `source-*` and `classic-*` are generated and read-only.
 
+`source-gold-2.1-buka` is the default branch on GitHub. Its README is the front
+page of the repository, and a plain `git clone` or a new pull request starts from
+it. To work on the reconstruction, name its branch:
+
+```sh
+git clone --branch decomp-gold-2.1-buka https://github.com/sushi-shi/homm2-decomp
+gh pr create --base decomp-gold-2.1-buka
+```
+
+An issue that a commit message closes (`Fixes #N`) stays open until the commit
+reaches the default branch, which the next export of the source does.
+
 **Engine keeps Gold 2.1 compatible.** It still builds the Windows game and the
 scenario editor. Keep hand edits small. A stronger type or a simpler loop may
 change the machine code, but a saved game, map or campaign must still load and

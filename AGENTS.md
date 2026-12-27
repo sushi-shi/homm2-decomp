@@ -17,7 +17,9 @@ Choose the first branch that owns the change.
   facts, matching tools and exporter. Keep both programs byte-exact. Bring a
   reconstruction fix found downstream back here first.
 - `source-gold-2.1-buka` is a read-only export. A fresh clone must build the
-  game and the editor in both languages. Never target it with a hand edit.
+  game and the editor in both languages. Never target it with a hand edit. It is
+  GitHub's default branch, so name yours in a clone (`git clone --branch`) and in
+  a pull request (`gh pr create --base`).
 - `engine-gold-2.1-buka` takes small, hand-written C++ improvements and stronger
   types. Machine code may change. Preserve Gold 2.1 behavior, including bugs,
   and compatibility with maps, saves, campaigns and network peers. Fixes of

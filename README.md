@@ -45,6 +45,8 @@ programs of Buka's release:
 | `--editor-exe` | `EDT2PL.exe`, the scenario editor. You can leave it out and work on the game alone. |
 
 ```sh
+git clone --branch decomp-gold-2.1-buka https://github.com/sushi-shi/homm2-decomp
+cd homm2-decomp
 nix develop .#build
 gh auth login        # for the compiler download
 homm2 init --exe /path/to/HMM2PL.exe --editor-exe /path/to/EDT2PL.exe

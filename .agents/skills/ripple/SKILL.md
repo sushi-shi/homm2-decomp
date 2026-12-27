@@ -78,6 +78,8 @@ for the checks and the push.
 ## Never
 
 - Edit or commit to `source-*` or `classic-*` by hand.
+- Open a pull request without `--base`. GitHub's default branch is the generated
+  `source-gold-2.1-buka`.
 - Force-push a branch of the graph, or push one around `homm2 ripple` before its
   checks have run.
 
