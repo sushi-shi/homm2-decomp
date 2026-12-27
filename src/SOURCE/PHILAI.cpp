@@ -1580,12 +1580,27 @@ firstWeekDone:
                             threatTownPointer = GetCastleSlot(threatTownId);
                             if (threatTownPointer->m_owner == giCurPlayer
                                 && (H2EnumIndex((threatTownPointer->m_buildings) & (H2EnumIndex(TOWN_BUILDING_CASTLE))))) {
+#if HOMM2_FIX_BUGS
+                                hero* defender = threatTownPointer->m_occupyingHeroId >= 0
+                                    ? GetHeroSlot(threatTownPointer->m_occupyingHeroId)
+                                    : NULL;
+                                armyGroup* defenderArmy =
+                                    defender != NULL ? &defender->m_army : &threatTownPointer->m_army;
+                                armyGroup* garrison =
+                                    defender != NULL ? &threatTownPointer->m_army : NULL;
+#else
+                                // Without a hero this is the slot before the first hero: the
+                                // last town records and the owners of the towns.
+                                hero* defender = GetHeroSlot(threatTownPointer->m_occupyingHeroId);
+                                armyGroup* defenderArmy = &defender->m_army;
+                                armyGroup* garrison = &threatTownPointer->m_army;
+#endif
                                 ProbableOutcomeOfBattle(
                                     &threatHeroPointer->m_army,
                                     threatHeroPointer,
-                                    &GetHeroSlot(threatTownPointer->m_occupyingHeroId)->m_army,
-                                    GetHeroSlot(threatTownPointer->m_occupyingHeroId),
-                                    &threatTownPointer->m_army,
+                                    defenderArmy,
+                                    defender,
+                                    garrison,
                                     1,
                                     threatTownPointer->m_id,
                                     threatTownPointer->m_owner,
@@ -3578,7 +3593,11 @@ i32 philAI::FightValueOfStack(
                     countMod = -0.1f;
                 else if (group->m_creatureCounts[slot] > 2)
                     countMod = -0.3f;
+#if HOMM2_FIX_BUGS
+                else if (group->m_creatureCounts[slot] > 1)
+#else
                 else if (group->m_creatureCounts[slot] > 2)
+#endif
                     countMod = -0.4f;
                 else
                     countMod = -0.58f;
