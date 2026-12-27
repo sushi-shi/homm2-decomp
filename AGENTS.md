@@ -89,6 +89,6 @@ them and carries nothing to them. Commit and staging rules are in
 ## Skills
 
 `.agents/skills/` (linked from `.claude/skills`): `ripple` for carrying a change
-to the other branches, `matcher` for reconstruction, `permute` for
-compiler-state experiments, `orchestrator` for parallel lanes with serial
-integration.
+to the other branches, `era-review` for judging whether code is what the
+developers wrote, `matcher` for reconstruction, `permute` for compiler-state
+experiments, `orchestrator` for parallel lanes with serial integration.
