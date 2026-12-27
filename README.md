@@ -1,76 +1,75 @@
-# Heroes of Might and Magic II — Price of Loyalty 2.0 source
+# Heroes of Might and Magic II: The Price of Loyalty
 
-C++ source for Heroes of Might and Magic II — The Price of Loyalty 2.0
-(`HEROES2W.EXE`, Windows, New World Computing, 1997), generated from the
-reconstruction with its matching machinery removed. It builds a 32-bit Windows
-program with Clang and MinGW.
+The C++ source of Heroes II with its add-on The Price of Loyalty, version 2.0
+for Windows from 1997. It was reconstructed from the released program.
+[How close it is to the original](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#match-status)
 
-## Branches
+You need your own copy of the game for the maps, graphics and sound. To play it
+on a current system, use [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world).
 
-```text
-decomp-pol-2.0 -------------------> decomp-gold-2.1-buka
-    |                                   |
-    +------------------+                +------------------------+
-    |                  |                |                        |
-    v                  v                v                        v
-source-pol-2.0 (you are here)     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-buka
-    |                                   |
-    +-----------------+-----------------+
-                      |
-                      v
-                    port --------> source-ironfist --------> port-ironfist
-```
+This branch is generated. To change something, see
+[Contributing](#contributing).
 
-- [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches) — Price of Loyalty 2.0 `HEROES2W.EXE` (1997), VC4.2
-- [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) — Clean source, PoL 2.0
-- [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) — Reading view, PoL 2.0
-- [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) — Gold 2.1 (Buka) game and editor, byte-identical
-- [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) — Clean source, Gold 2.1 (ru/en)
-- [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches) — Reading view, UTF-8 Russian
-- [`port`](https://github.com/sushi-shi/homm2-decomp/tree/port#branches) — Native port: Linux, Windows, browser
-- [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) — Project Ironfist on the source
-- [`port-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/port-ironfist#branches) — Project Ironfist on the port
+## Reading the source
 
-## Build and play
+| Folder | Contents |
+| --- | --- |
+| [src/SOURCE](src/SOURCE) | The game: adventure map, towns, combat, computer players, campaigns, network play |
+| [src/BASE](src/BASE) | The library under it: windows, sprites, fonts, archives, sound, mouse and keyboard |
+| [src/EDITOR](src/EDITOR) | The part of the scenario editor that the game uses |
+| [include](include) | Headers, in the same three folders |
+| [vendor](vendor) | Headers of the sound and movie libraries |
+| [imports](imports) | The names that their DLLs export |
 
-On x86-64 Linux with Nix flakes enabled, from this directory, with your PoL
-installation (its original `DATA`, `MAPS`, music and video files):
-
-```sh
-nix build
-cp result/HEROES2W.EXE result/run-game.sh /path/to/pol-installation/
-cd /path/to/pol-installation
-./run-game.sh
-```
-
-The runner uses Wine and creates `.wineprefix` beside the game. Set
-`HOMM2_WINEPREFIX` to choose another prefix. No retail assets are stored in
-this repository.
+The names of functions are the original ones. Most names of members, parameters,
+local variables and files are not known, so they are ours.
 
 ## Build
 
-In the supplied development shell:
+On Linux with [Nix](https://nixos.org/download):
 
 ```sh
-nix develop
+nix build
+```
+
+This writes `result/HEROES2W.EXE`.
+
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
+
+## Run
+
+Copy the program and `run-game.sh` to your installed game and start it there:
+
+```sh
+cp result/HEROES2W.EXE result/run-game.sh /path/to/installed/game/
+cd /path/to/installed/game
+./run-game.sh
+```
+
+`run-game.sh` needs Wine and makes the folder `.wineprefix` beside the game. Set
+`HOMM2_WINEPREFIX` to use another folder.
+
+## Build without Nix
+
+You need Ninja, Clang with C++20, LLD, the LLVM tool `llvm-dlltool` and a 32-bit
+MinGW toolchain. `nix develop` opens a shell that has all of this.
+
+```sh
 ninja game
 ```
 
-The executable is written to `build/HEROES2W.EXE`. A non-Nix environment needs
-Ninja, Clang, LLD, LLVM dlltool and a 32-bit MinGW toolchain.
+This writes `build/HEROES2W.EXE`.
 
-What Gold 2.1 and Buka changed is in the
-[version ledger](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/version-changes.md).
+## Contributing
 
-## Regeneration
+Changes made here are overwritten by the next export. Choose the branch
+that fits:
 
-`decomp-pol-2.0` generates this branch with `homm2 clean`. Make source changes
-there and regenerate; do not edit this branch by hand.
+| Branch | What to send there |
+| --- | --- |
+| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0) | Corrections to this source |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements and optional bug fixes, for Gold 2.1 |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | Large refactors and the port to Linux, Windows and the browser |
 
-## License
-
-Project-authored reconstruction source and tooling are dedicated to the public
-domain under [CC0 1.0](LICENSE), to the extent the contributors can do so.
-Files carrying separate copyright or license notices retain those terms. No
-binary game assets are stored in this repository; retail inputs and build
-outputs incorporating them are not covered by this dedication.
+The later version, [Gold 2.1](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka), is on branches of its own.
