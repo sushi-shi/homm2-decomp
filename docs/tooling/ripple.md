@@ -9,25 +9,26 @@
 | Reorganize whole subsystems, work on Linux, Windows or the browser | `new-world` |
 | Work on Project Ironfist | `new-world-ironfist` |
 
-`source-gold-2.1-buka` is generated and read-only.
+`source-*` and `classic-*` are generated and read-only.
 
 **Engine keeps Gold 2.1 compatible.** It still builds the Windows game and the
 scenario editor. Keep hand edits small. A stronger type or a simpler loop may
 change the machine code, but a saved game, map or campaign must still load and
 the same inputs must give the same result, down to the random numbers drawn. A
-targeted bug fix goes behind an opt-in compile-time switch with the original
-path as the default; check both settings.
+fix of an original bug goes behind `HOMM2_FIX_BUGS`, which is off by default, and
+into that branch's `docs/optional-fixes.md`; check both settings.
 
 **New World preserves the original gameplay.** It replaced the Windows drawing,
 sound, movie and input code with one SDL3 platform layer. It has no scenario
-editor, and network games do not work in it. The original defects it corrects are
-listed in its `docs/retail-divergences.md`.
+editor, and network games do not work in it. The same switch turns the fixes of
+original bugs on. What differs in every build, and why the port needs it, is in
+its `docs/retail-divergences.md`.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world
-   |                                   |                 |
-   +--report--> Price of Loyalty       +-- Ironfist*     +-- Ironfist
-   +--report--> classic
+   |                 |                 |                 |
+   |                 +--> classic      +-- Ironfist*     +-- Ironfist
+   +--report--> pol --export--> source-pol --export--> classic-pol
 ```
 
 An asterisk marks a planned branch. [config/branches.toml](../../config/branches.toml)
@@ -40,6 +41,7 @@ homm2 ripple export --push                     # decomp to source
 homm2 ripple merge engine --push               # source to engine
 homm2 ripple merge new-world --push            # engine to New World
 homm2 ripple merge new-world-ironfist --push   # New World to Ironfist
+homm2 ripple export classic --push             # source to its classic view
 homm2 ripple status --fetch
 ```
 
@@ -47,6 +49,15 @@ Run these from a checkout of `decomp-gold-2.1-buka`. Without `--push` a step
 stays on your machine. Start below the branch that owns the change: an edit
 already published on engine needs only the last two merges. If somebody finds an
 error in the reconstruction further down, correct it on decomp and run them all.
+
+## The other branches
+
+| Branch | What it is | How it builds |
+| --- | --- | --- |
+| `classic-gold-2.1-buka` | The generated source with plain integer enums and its text written out in Russian. `homm2 ripple export classic` makes it from the source branch. | As the source branch, in Russian only: `nix build .#all` |
+| `decomp-pol-2.0` | The reconstruction of The Price of Loyalty 2.0, with its own compiler and tools. A fix that applies to both editions is made on both. | `homm2 build` in its own checkout |
+| `source-pol-2.0`, `classic-pol-2.0` | The two sources that its generator writes: `homm2 ripple export source-pol` and `export classic-pol` | `nix build` |
+| `source-ironfist` | The first port of Project Ironfist. It started from the native port in August 2026 and stays as it was; `new-world-ironfist` is the one that takes changes. | As New World: `nix build`, `nix flake check` |
 
 ## Former branch names
 
@@ -76,9 +87,9 @@ of `github:sushi-shi/homm2-decomp/port`.
 
 | Kind | Edges | The downstream branch takes upstream's work by |
 | --- | --- | --- |
-| `export` | decomp -> source | `homm2 clean --publish`: one generated commit on top of the last, recording `Source-Commit: <decomp commit>` ([clean source](../clean-source.md)) |
+| `export` | decomp -> source -> classic, pol -> source-pol -> classic-pol | `homm2 clean --publish`: one generated commit on top of the last, recording `Source-Commit: <upstream commit>` ([clean source](../clean-source.md)) |
 | `merge` | source -> engine -> new-world -> new-world-ironfist | a Git merge of the upstream tip that keeps downstream work |
-| `none` | the other editions, the copies for reading and the first Ironfist port | nothing; reported only |
+| `none` | decomp -- pol, new-world -- source-ironfist | nothing; reported only |
 
 An export or merge edge lists its checks:
 
@@ -90,9 +101,11 @@ run = ["nix", "build", "--no-link", ".#all"]
 
 | Step | Checks |
 | --- | --- |
-| export | `homm2 --image game build verify` and `homm2 --image editor build verify` in the decomp checkout; then `nix build .#all` and `nix build .#all-en` in a fresh clone of the generated source |
-| merge engine | `nix build .#all` and `nix build .#all-en` |
-| merge new-world, merge new-world-ironfist | `nix flake check`: Linux with and without sanitizers, Windows and its tests under Wine, the browser build, the launcher and the Rust icon decoder |
+| export source | `homm2 --image game build verify` and `homm2 --image editor build verify` in the decomp checkout; then `nix build .#all` and `nix build .#all-en` in a fresh clone of the generated source |
+| export classic | `nix build .#all` in a fresh clone |
+| export source-pol, export classic-pol | `nix build` in a fresh clone |
+| merge engine | `nix build .#all`, `.#all-en` and, with the bug fixes, `.#all-fixed` |
+| merge new-world, merge new-world-ironfist | `nix flake check`: Linux with and without the bug fixes and with the sanitizers, Windows and its tests under Wine, the browser build, the launcher and the Rust icon decoder |
 
 The generated source has the typed enums and needs a current compiler, so it
 cannot reproduce the original programs byte for byte. That is why the export
@@ -129,10 +142,10 @@ something is behind or not pushed, and 2 on an error.
 ## export
 
 ```sh
-homm2 ripple export [--push] [--fetch]
+homm2 ripple export [source|classic|source-pol|classic-pol] [--push] [--fetch]
 ```
 
-Run it inside `nix develop .#build` in a checkout of `decomp-gold-2.1-buka` (the
+Without a name it exports `source`. Run it inside `nix develop .#build` in a checkout of `decomp-gold-2.1-buka` (the
 branch, not a work branch) with nothing uncommitted, and with both original
 programs staged (`homm2 init --exe ... --editor-exe ...`). It:
 
@@ -140,18 +153,23 @@ programs staged (`homm2 init --exe ... --editor-exe ...`). It:
 2. brings the local source branch up to `origin`'s when it is missing or behind,
    and refuses when the two diverged or the branch is checked out somewhere;
 3. checks that decomp is byte-exact, and stops there if it is not;
-4. runs `homm2 clean --out build/ripple/export-<time>/tree --publish
+4. runs `homm2 clean --out build/ripple/export-source-<time>/tree --publish
    source-gold-2.1-buka`, which adds the generated commit to the local source
    branch, or changes nothing when it already records this commit;
-5. clones the source branch into `build/ripple/export-<time>/clone` and builds
-   both programs there in both languages;
+5. clones the source branch into `build/ripple/export-source-<time>/clone` and
+   builds both programs there in both languages;
 6. removes the scratch directory and, with `--push`, pushes the source branch
    as a fast-forward.
 
 When a build fails, the local source branch goes back to where it was, and the
 clone stays for inspection. Correct the cause on decomp, in the source or in the
 generator (`scripts/homm2/clean`), and export again. The output is also in
-`build/ripple/export-<time>.log`.
+`build/ripple/export-source-<time>.log`.
+
+The other exports work the same way without step 3. `classic` needs a source
+branch that is the export of the current decomp commit. The two Price of Loyalty
+branches are written by the generator of `decomp-pol-2.0`, which the command
+checks out for the run.
 
 ## merge
 

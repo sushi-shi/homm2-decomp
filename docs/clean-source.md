@@ -127,8 +127,7 @@ scenario editor and both programs. No runtime lookup or matching tools are added
 For classic Gold, `--classic-russian` reads the catalog from the source worktree
 being exported, not the current decomp checkout. It resolves every ID and
 decodes high-byte octal as well as legacy hexadecimal escapes into UTF-8 Russian;
-controls and packed NUL separators remain escaped. Classic drops the locale
-catalog/build support and remains a terminal reading view.
+controls and packed NUL separators remain escaped.
 
 Retail threaded a frozen source path and line number through every allocation so
 its leak tracker could name the site. The clean tree keeps the tracking and lets
@@ -207,9 +206,10 @@ which presents the enum type while retaining each audited field width.
 ## Classic view
 
 `--classic-from` keeps the supplied clean project's sources and changes only
-their legacy type presentation; it leaves out the build files (the flake, Ninja
-graphs, `build.py`, the runner and `.gitignore`), since classic is for
-reading. Domains reconstructed through `H2_ENUM_CLASS_*` become anonymous enums
+their type presentation. The classic tree builds like its source: `nix build`,
+`nix build .#editor` and `.#all`, or `python3 build.py`. It has no catalog, so
+there is no English build, and no Visual Studio solution, which offers both
+languages. Domains reconstructed through `H2_ENUM_CLASS_*` become anonymous enums
 with integer typedefs, packed fields become their proven storage type, and
 strict-only index, storage, and operator helpers disappear.
 
@@ -218,9 +218,13 @@ public type is `i32` but whose serialized fields are narrower. Remaining scoped
 enums become integer typedefs with prefixed constants, avoiding name collisions
 without requiring `enum class`. Inline assembly is copied unchanged.
 
-The Gold/Buka classic branch is a reading view, not a supported build target.
 With `--classic-russian`, retail `\\xNN` byte escapes inside literals are decoded
 as Windows-1251 and rendered as ordinary Russian text in UTF-8 C/C++ files. This
 keeps the source readable both locally and on UTF-8-only source hosts such as
-GitHub. Runtime byte preservation belongs to the decompilation and source
-branches; the classic view deliberately optimizes presentation for readers.
+GitHub. The classic `build.py` writes every such letter back as the escape of its
+Windows-1251 byte, in the copies under `build/ru/localized/` that it compiles.
+
+`MapTriggerCode` is a class on the typed side of the matching source. The classic
+view takes the integer side of that `#if` from the matching tree
+(`CLASSIC_INTEGER_SIDES`), so it has to be generated in the checkout that its
+source was exported from. `homm2 ripple export classic` checks this.

@@ -29,7 +29,7 @@ about = "Generated C++ of the game and the scenario editor. Never edit by hand."
 
 [branch.engine]
 ref = "engine-gold-2.1-buka"
-about = "Small C++ improvements. Keep Gold 2.1 behavior, bugs and file formats by default."
+about = "Small C++ improvements and optional bug fixes. Gold 2.1 behavior, bugs and file formats by default."
 
 [branch.new-world]
 ref = "new-world"
@@ -112,7 +112,12 @@ run = ["nix", "build", "--no-link", ".#all"]
 name = "game and editor, English"
 run = ["nix", "build", "--no-link", ".#all-en"]
 
-# Linux with and without sanitizers, Windows, the browser and their tests.
+[[edge.check]]
+name = "game and editor with the bug fixes"
+run = ["nix", "build", "--no-link", ".#all-fixed"]
+
+# Linux with and without the bug fixes and the sanitizers, Windows, the browser
+# and their tests.
 [[edge]]
 from = "engine"
 to = "new-world"

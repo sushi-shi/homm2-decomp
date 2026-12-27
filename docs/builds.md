@@ -31,7 +31,7 @@ Generated `source-gold-2.1-buka` preserves the same IDs and catalogs, with its o
 modern build of the game and the scenario editor (`./build.py --ru` /
 `./build.py --en`, `--target game|editor|all`). Generated
 `classic-gold-2.1-buka` instead resolves IDs into readable Russian UTF-8 literals
-and remains a reading-only view. See [localization](localization.md).
+and builds in Russian only. See [localization](localization.md).
 
 
 ## Native linking

@@ -28,11 +28,11 @@ selects English. Only disposable compiler inputs expand IDs into byte literals.
 The catalog parser is shared with decomp builds, so validation cannot silently
 drift between these workflows. Catalog changes are Ninja dependencies.
 
-Classic is a terminal reading view: `--classic-russian` resolves IDs against
-the catalog from `--classic-from`, then materializes high-byte octal/hexadecimal
-escapes as Russian UTF-8. It does not inherit locale catalogs or build scripts.
-The generated source README documents building; classic's README identifies it
-as unsupported for building.
+Classic has its text written out: `--classic-russian` resolves IDs against the
+catalog from `--classic-from`, then materializes high-byte octal/hexadecimal
+escapes as Russian UTF-8. It does not inherit the catalogs, and its own `build.py`
+turns the letters back into the original bytes. The README of each generated
+branch describes its build.
 
 Locale selection covers source catalog text only. Ordinary/generated builds omit
 Windows resources and the retail icon, and neither translates external assets.

@@ -10,13 +10,15 @@ checks. [The tool guide](../../../docs/tooling/ripple.md) describes every step.
 
 ```text
 decomp --export--> source --merge--> engine --merge--> new-world --merge--> new-world-ironfist
+                     +--export--> classic
+pol --export--> source-pol --export--> classic-pol
 ```
 
 Start a reconstruction, text, matching tool or export fix on
-`decomp-gold-2.1-buka`. The generated `source-gold-2.1-buka` never takes hand
+`decomp-gold-2.1-buka`. The generated `source-*` and `classic-*` never take hand
 edits. Small C++ cleanups and stronger types go to `engine-gold-2.1-buka`; keep
-the original behavior, bugs and file formats there, and put a targeted fix
-behind an opt-in compile-time switch. Large refactors and work on the platforms
+the original behavior, bugs and file formats there, and put a fix of an original
+bug behind `HOMM2_FIX_BUGS`, off by default. Large refactors and work on the platforms
 belong on `new-world`, Project Ironfist on `new-world-ironfist`. Send a fix found
 downstream to the branch that owns the affected behavior.
 
@@ -25,11 +27,12 @@ downstream to the branch that owns the affected behavior.
 1. Run `homm2 ripple status --fetch` inside `nix develop .#build` in the decomp
    checkout.
 2. Publish the change on its owning branch. For decomp work, run `export`,
-   `merge engine`, `merge new-world`, then `merge new-world-ironfist`. For a
-   published engine edit, run the last two. Each step needs its upstream pushed
-   before `--push`.
-3. Price of Loyalty, `classic-*`, `source-ironfist` and planned branches are
-   reported. Do nothing to them.
+   `merge engine`, `merge new-world`, `merge new-world-ironfist` and
+   `export classic`. For a published engine edit, run the two merges after it.
+   Each step needs its upstream pushed before `--push`.
+3. After a change on `decomp-pol-2.0`, run `export source-pol`, then
+   `export classic-pol`. `source-ironfist` and planned branches are reported. Do
+   nothing to them.
 4. Finish with `homm2 ripple status --fetch`. It exits 0 when all branches are
    level.
 
@@ -48,7 +51,9 @@ anything, because the generated source needs a current compiler and cannot show
 exact bytes itself. Then a fresh clone has to build both programs in Russian and
 English. On a failed build the local source branch is put back and the clone
 stays under `build/ripple/export-*/clone`: find the cause there, fix it on decomp
-and export again. Never commit to the source branch.
+and export again. `export classic`, `export source-pol` and `export classic-pol`
+generate and build their branch the same way, without the byte-exact check.
+Never commit to a generated branch.
 
 ## Engine, New World and Ironfist (merges)
 
@@ -72,7 +77,7 @@ for the checks and the push.
 
 ## Never
 
-- Edit or commit to `source-gold-2.1-buka` by hand.
+- Edit or commit to `source-*` or `classic-*` by hand.
 - Force-push a branch of the graph, or push one around `homm2 ripple` before its
   checks have run.
 

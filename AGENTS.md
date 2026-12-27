@@ -20,8 +20,9 @@ Choose the first branch that owns the change.
   game and the editor in both languages. Never target it with a hand edit.
 - `engine-gold-2.1-buka` takes small, hand-written C++ improvements and stronger
   types. Machine code may change. Preserve Gold 2.1 behavior, including bugs,
-  and compatibility with maps, saves, campaigns and network peers. Keep any
-  targeted bug fix behind an opt-in compile-time switch and check both settings.
+  and compatibility with maps, saves, campaigns and network peers. Fixes of
+  original bugs go behind `HOMM2_FIX_BUGS`, which is off by default; check both
+  settings and add the fix to that branch's `docs/optional-fixes.md`.
 - `new-world` owns large refactors and the native port (Linux, Windows,
   browser). Preserve the original gameplay; its `docs/retail-divergences.md`
   lists what differs on purpose.
@@ -34,10 +35,12 @@ Follow [config/branches.toml](config/branches.toml) with
 next. Preserve downstream edits when resolving a merge. A published engine
 change needs only the steps after it.
 
-`decomp-pol-2.0` is another edition with its own compiler and tools, and
-`classic-*` are copies for reading that `homm2 clean` writes. `ripple` reports
-them and carries nothing to them. Commit and staging rules are in
-[docs/workflow.md](docs/workflow.md#git).
+`classic-gold-2.1-buka` is the generated source with plain integer enums and its
+text written out in Russian; `homm2 ripple export classic` makes it from the
+source branch. `decomp-pol-2.0` is another edition with its own compiler and
+tools, from which `export source-pol` and `export classic-pol` make its two
+branches. `source-ironfist` stays as the first port of Project Ironfist was.
+Commit and staging rules are in [docs/workflow.md](docs/workflow.md#git).
 
 ## Build and gates
 
