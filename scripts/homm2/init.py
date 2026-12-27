@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from homm2.core.paths import REPO
@@ -55,7 +56,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     from homm2.core.inputs import InputError
     try:
-        stage(args.exe, args.editor_exe)
+        staged = stage(args.exe, args.editor_exe)
     except InputError as error:
         print(f"[init] {error}")
         return 1
@@ -64,9 +65,9 @@ def main(argv=None):
     from homm2.toolchain import main as toolchain
     if toolchain([]):
         return 1
-    from homm2.delink.run import main as redelink
-    if redelink([]):
-        return 1
+    for image in staged:
+        if run(sys.executable, "-m", "homm2", "--image", image, "delink"):
+            return 1
     if run("python3", "-m", "homm2.lsp.compdb"):
         print("[init] WARN: clangd DB step failed (editor-only; build is unaffected)")
     print("[init] done. Next: `homm2 build`")
