@@ -24,7 +24,7 @@ The file named in a row is the place of the `#if`.
 
 | Fix | How to see it | Off | On |
 | --- | --- | --- | --- |
-| Digging without a hero ([ADVMGR.cpp](../src/SOURCE/ADVMGR.cpp)) | Select a town and press D. | The game takes the memory before the first hero for a hero, and can dig in the middle of the screen or answer that the hero has no moves left. | Nothing happens. |
+| Digging without a hero ([ADVMGR.cpp](../src/SOURCE/ADVMGR.cpp)) | Select a town and press D. | The game digs in the middle of the view, for free and as often as you like. An ultimate artifact found that way is lost. | Nothing happens. |
 | Radar at the map's right edge ([ADVMGR.cpp](../src/SOURCE/ADVMGR.cpp)) | Look at the radar of a map that has a castle in its first column. | The game looks one square past the end of the row and finds the castle of the next row, so the last square of the row can get the wrong colour. In the last row it reads past the map. | The square beyond the edge is not read. |
 | Redrawing the right part of the view ([ADVMGR.cpp](../src/SOURCE/ADVMGR.cpp)) | Stop in `ComboDraw` with a debugger and look at `bComboDraw`. | Only 256 of the 324 marks "draw this square again" are cleared, so the squares at the right edge of the view are always drawn. The picture is the same. | All marks are cleared. |
 | Sound of a wagon or lean-to ([EVENTS.cpp](../src/SOURCE/EVENTS.cpp)) | Visit one with a hero. | Plays the sound of gaining experience. | Plays the sound of picking something up. |
@@ -35,7 +35,7 @@ The file named in a row is the place of the `#if`.
 | Fix | How to see it | Off | On |
 | --- | --- | --- | --- |
 | Value of a stack of two ([PHILAI.cpp](../src/SOURCE/PHILAI.cpp)) | Stop in `FightValueOfStack` with a debugger for a stack of two creatures. | Such a stack loses 58 percent of its value, like a single creature. | It loses 40 percent, as the table in the code says. |
-| Castle without a hero ([PHILAI.cpp](../src/SOURCE/PHILAI.cpp)) | Let an enemy hero stand near a computer player's castle that has a garrison and no hero. | The computer player takes the memory before the first hero for the defender, so its estimate of the danger means nothing. | It counts the garrison and the walls. |
+| Castle without a hero ([PHILAI.cpp](../src/SOURCE/PHILAI.cpp)) | Let an enemy hero stand near a computer player's castle that has a garrison and no hero. | When the computer player judges the danger, it counts the garrison without the walls and towers. | It counts them too. |
 
 ## Battles
 
