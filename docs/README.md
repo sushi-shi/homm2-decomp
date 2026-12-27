@@ -8,6 +8,7 @@
   [cross-version spellings](versions/cross-version-spellings.md),
   [slot layout](versions/cross-version-slot-layout.md),
   [base selection](versions/base-selection-audit.md).
+- [How changes move between branches](tooling/ripple.md).
 - [Other builds](builds.md), [retail-exact linking](retail-exact-link.md),
   [playing the build](play.md), [generated source branches](clean-source.md),
   [localization](localization.md) and its

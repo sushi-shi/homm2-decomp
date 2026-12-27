@@ -26,6 +26,11 @@ homm2 clean \
   --out build/classic-gold --publish classic-gold-2.1-buka  # readable Russian
 ```
 
+`homm2 ripple export` runs the source publication with its checks: both
+programs byte-exact here, then both built from a fresh clone of the result, and
+`--push` to publish it. [Moving changes between branches](tooling/ripple.md)
+describes it and the branches downstream.
+
 ## Why it is safe
 
 Metadata and codegen-steering rules reproduce the *production* expansion of
@@ -55,7 +60,7 @@ resolve away.
 The verifier reports, but does not promote, `-Wformat-security`. Retail contains
 two-argument `sprintf(destination, text)` calls whose safe replacement changes
 behavior when `text` contains a percent conversion. The exact and generated
-historical trees retain that behavior; the portable `port` branch replaces those calls and
+historical trees retain that behavior; the portable `new-world` branch replaces those calls and
 treats this diagnostic as an error.
 
 The lexer distinguishes comments from string and character literals, matches

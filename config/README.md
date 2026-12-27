@@ -14,6 +14,12 @@ in `build/`.
 - `constants.tsv`: numeric constants kept on purpose and the `#floor` of open
   ones (`homm2 verify constants`, [docs/constants-audit.md](../docs/constants-audit.md)).
 
+## Branches
+
+- `branches.toml`: which branch a change starts on, how the others take it, and
+  the checks of each step (`homm2 ripple`,
+  [docs/tooling/ripple.md](../docs/tooling/ripple.md)).
+
 ## Retail facts (`retail/`)
 
 Files at the top of `retail/` describe the pinned Buka `HMM2PL.exe`; a second

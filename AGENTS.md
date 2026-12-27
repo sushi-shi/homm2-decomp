@@ -9,6 +9,36 @@ byte-identical to retail.
 
 **Target MAX, not CUR (standing rule).** The score goal is each function's MAX for its current source. A CUR dip on a function whose own source did not change (TU state, handle or register tie-breaks caused by edits elsewhere) is expected noise: do not chase it, do not block a push on it, and never add declarations or other source just to steer it back; name it in the commit message and move on. Only a source edit that lowers a function's own MAX needs a justification.
 
+## Shared game sources
+
+Choose the first branch that owns the change.
+
+- `decomp-gold-2.1-buka` (this branch) owns the reconstruction, original source
+  facts, matching tools and exporter. Keep both programs byte-exact. Bring a
+  reconstruction fix found downstream back here first.
+- `source-gold-2.1-buka` is a read-only export. A fresh clone must build the
+  game and the editor in both languages. Never target it with a hand edit.
+- `engine-gold-2.1-buka` takes small, hand-written C++ improvements and stronger
+  types. Machine code may change. Preserve Gold 2.1 behavior, including bugs,
+  and compatibility with maps, saves, campaigns and network peers. Keep any
+  targeted bug fix behind an opt-in compile-time switch and check both settings.
+- `new-world` owns large refactors and the native port (Linux, Windows,
+  browser). Preserve the original gameplay; its `docs/retail-divergences.md`
+  lists what differs on purpose.
+- `new-world-ironfist` carries Project Ironfist on `new-world`.
+
+Follow [config/branches.toml](config/branches.toml) with
+[`homm2 ripple`](docs/tooling/ripple.md) and the
+[ripple skill](.agents/skills/ripple/SKILL.md). Run `export`, `merge engine`,
+`merge new-world`, then `merge new-world-ironfist`. Publish each step before the
+next. Preserve downstream edits when resolving a merge. A published engine
+change needs only the steps after it.
+
+`decomp-pol-2.0` is another edition with its own compiler and tools, and
+`classic-*` are copies for reading that `homm2 clean` writes. `ripple` reports
+them and carries nothing to them. Commit and staging rules are in
+[docs/workflow.md](docs/workflow.md#git).
+
 ## Build and gates
 
 - Work inside `nix develop .#build` in the assigned worktree (`HOMM2_DIR`
@@ -56,15 +86,9 @@ byte-identical to retail.
 | `docs/`, `docs/patterns/` | reference docs; measured compiler mechanisms |
 | `build/` (ignored) | retail images, toolchain, Wine prefix, generated files |
 
-## Branches
-
-`decomp-gold-2.1-buka` (this branch) generates `source-gold-2.1-buka` and
-`classic-gold-2.1-buka` with `homm2 clean`; never edit generated branches. The
-cross-platform `port` builds on `source-gold-2.1-buka`. Commit and staging
-rules are in [docs/workflow.md](docs/workflow.md#git).
-
 ## Skills
 
-`.agents/skills/` (linked from `.claude/skills`): `matcher` for
-reconstruction, `permute` for compiler-state experiments, `orchestrator` for
-parallel lanes with serial integration.
+`.agents/skills/` (linked from `.claude/skills`): `ripple` for carrying a change
+to the other branches, `matcher` for reconstruction, `permute` for
+compiler-state experiments, `orchestrator` for parallel lanes with serial
+integration.
