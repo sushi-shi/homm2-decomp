@@ -12,8 +12,10 @@ code may change.
 - Preserve file layouts, numeric IDs, save and campaign state, network messages
   and random number consumption. For example, an early return that skips a random
   draw can change every later battle roll.
-- Keep the original bugs in the default build. An optional fix goes behind an
-  opt-in compile-time switch; check both settings.
+- Keep the original bugs in the default build. Put a fix inside
+  `#if HOMM2_FIX_BUGS`, keep the original code in the `#else`, and list it in
+  [docs/optional-fixes.md](docs/optional-fixes.md) with what a player sees off
+  and on. Check both settings.
 - Text goes through `localization::Tr("id")` and the catalogs in `locales/`.
   Texts, names and other facts about the original are corrected on
   `decomp-gold-2.1-buka`.
@@ -21,11 +23,12 @@ code may change.
 ## Build
 
 ```sh
-nix build .#all       # both programs, Russian
-nix build .#all-en    # both programs, English
+nix build .#all         # both programs, Russian
+nix build .#all-en      # both programs, English
+nix build .#all-fixed   # both programs, Russian, with the bug fixes
 ```
 
-Both have to pass; they are the checks of `homm2 ripple merge engine`.
+All three have to pass; they are the checks of `homm2 ripple merge engine`.
 [README.md](README.md) has the other targets and how to run the programs. The
 editor compiles the shared units again with `HOMM2_EDITOR` defined. List a new
 source file in `build.ninja` and `build-en.ninja`.
