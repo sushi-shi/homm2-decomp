@@ -519,95 +519,13 @@ typedef enum MapItemSpriteConstant {
     MAP_ITEM_SPRITE_FRAME_COUNT = 2
 } MapItemSpriteConstant;
 
-class MapTriggerCode {
-public:
-    MapTriggerCode() = default;
-    constexpr MapTriggerCode(MapObjectType object) : m_value((object)) {}
-    explicit constexpr MapTriggerCode(i32 value) : m_value(value) {}
-    constexpr operator i32() const { return m_value; }
-
-private:
-    i32 m_value;
-};
-
-inline constexpr MapTriggerCode MapActionTrigger(MapObjectType object) {
-    return MapTriggerCode(MAP_TRIGGER_ACTION_FLAG | (object));
-}
-
-inline constexpr MapObjectType MapTriggerObject(MapTriggerCode trigger) {
-    return static_cast<MapObjectType>(static_cast<i32>(trigger) & MAP_TRIGGER_TYPE_MASK);
-}
-
-inline constexpr bool MapTriggerIsAction(MapTriggerCode trigger) {
-    return (static_cast<i32>(trigger) & MAP_TRIGGER_ACTION_FLAG) != 0;
-}
-
-inline constexpr MapTriggerCode MapTriggerWithObject(
-    MapTriggerCode trigger, MapObjectType object
-) {
-    return MapTriggerIsAction(trigger) ? MapActionTrigger(object) : MapTriggerCode(object);
-}
-
-
-template <typename Storage>
-inline constexpr bool operator==(
-    H2OpenCodeStorage<MapTriggerCode, Storage> trigger, MapObjectType object
-) {
-    return static_cast<MapTriggerCode>(trigger) == object;
-}
-
-template <typename Storage>
-inline constexpr bool operator==(
-    MapObjectType object, H2OpenCodeStorage<MapTriggerCode, Storage> trigger
-) {
-    return trigger == object;
-}
-
-template <typename Storage>
-inline constexpr bool operator!=(
-    H2OpenCodeStorage<MapTriggerCode, Storage> trigger, MapObjectType object
-) {
-    return !(trigger == object);
-}
-
-template <typename Storage>
-inline constexpr bool operator!=(
-    MapObjectType object, H2OpenCodeStorage<MapTriggerCode, Storage> trigger
-) {
-    return !(trigger == object);
-}
-
-template <typename Storage>
-
-template <typename Storage>
-inline H2OpenCodeStorage<MapTriggerCode, Storage>& operator&=(
-    H2OpenCodeStorage<MapTriggerCode, Storage>& trigger, MapTriggerTypeMask mask
-) {
-    trigger = trigger & mask;
-    return trigger;
-}
-
-template <typename Storage>
-inline H2OpenCodeStorage<MapTriggerCode, Storage>& operator|=(
-    H2OpenCodeStorage<MapTriggerCode, Storage>& trigger, MapTriggerActionFlag
-) {
-    trigger = MapTriggerCode(static_cast<i32>(trigger) | MAP_TRIGGER_ACTION_FLAG);
-    return trigger;
-}
-
-template <typename Storage>
-inline H2OpenCodeStorage<MapTriggerCode, Storage>& operator^=(
-    H2OpenCodeStorage<MapTriggerCode, Storage>& trigger, MapTriggerActionFlag
-) {
-    trigger = MapTriggerCode(static_cast<i32>(trigger) ^ 0x80);
-    return trigger;
-}
-
-#define MAP_ACTION_TRIGGER(object) MapActionTrigger(object)
-#define MAP_PASSIVE_TRIGGER(object) MapTriggerCode(object)
-#define MAP_TRIGGER_OBJECT(trigger) MapTriggerObject(trigger)
-#define MAP_TRIGGER_IS_ACTION(trigger) MapTriggerIsAction(trigger)
-#define MAP_TRIGGER_WITH_OBJECT(trigger, object) MapTriggerWithObject(trigger, object)
+typedef i32 MapTriggerCode;
+#define MAP_ACTION_TRIGGER(object) (MAP_TRIGGER_ACTION_FLAG | (object))
+#define MAP_PASSIVE_TRIGGER(object) (object)
+#define MAP_TRIGGER_OBJECT(trigger) ((trigger) & MAP_TRIGGER_TYPE_MASK)
+#define MAP_TRIGGER_IS_ACTION(trigger) ((trigger) & MAP_TRIGGER_ACTION_FLAG)
+#define MAP_TRIGGER_WITH_OBJECT(trigger, object)                                                   \
+    (((trigger) & MAP_TRIGGER_ACTION_FLAG) | (object))
 
 enum {
     FACTION_UNINITIALIZED = -2,

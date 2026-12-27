@@ -134,7 +134,7 @@ public:
     u8 m_patrolY;
     i8 m_patrolRadius;
     u8 m_direction;
-    H2OpenCodeStorage<MapTriggerCode, i16> m_locationType;
+    i16 m_locationType;
     i16 m_locationMetadata;
     i32 m_mobility;
     i32 m_remainingMobility;

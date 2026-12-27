@@ -144,7 +144,7 @@ public:
     TilesetId m_overlayTileset : 6;
     u8 m_overlayIndex;
     u8 m_flags;
-    H2OpenCodeStorage<MapTriggerCode, u8> m_triggerType;
+    u8 m_triggerType;
     u16 m_extraIndex;
 #ifdef HOMM2_EDITOR
 

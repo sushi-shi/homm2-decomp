@@ -2358,7 +2358,7 @@ void advManager::DoEvent(mapCell* cell, i32 x, i32 y) {
             teleportCount = 0;
             for (teleportY = 0; teleportY < MAP_HEIGHT; teleportY++) {
                 for (teleportX = 0; teleportX < MAP_WIDTH; teleportX++) {
-                    if (((gpGame->m_worldMap.GetCell(teleportX, teleportY))->m_triggerType).value() == static_cast<u8>(eventType | MAP_TRIGGER_ACTION_FLAG)
+                    if (((gpGame->m_worldMap.GetCell(teleportX, teleportY))->m_triggerType) == static_cast<u8>(eventType | MAP_TRIGGER_ACTION_FLAG)
                         && (gpGame->m_worldMap.GetCell(teleportX, teleportY))->m_objectIndex
                                == cell->m_objectIndex
                         && MANHATTAN_LENGTH(teleportX - x, teleportY - y)
@@ -2374,7 +2374,7 @@ void advManager::DoEvent(mapCell* cell, i32 x, i32 y) {
                 for (teleportY = 0; teleportY < MAP_HEIGHT; teleportY++) {
                     for (teleportX = 0; teleportX < MAP_WIDTH; teleportX++) {
                         if (((gpGame->m_worldMap.GetCell(teleportX, teleportY))
-                                            ->m_triggerType).value()
+                                            ->m_triggerType)
                                 == static_cast<u8>(eventType | MAP_TRIGGER_ACTION_FLAG)
                             && (gpGame->m_worldMap.GetCell(teleportX, teleportY))->m_objectIndex
                                    == cell->m_objectIndex
@@ -6110,7 +6110,7 @@ void advManager::DoAIEvent(mapCell* cell, hero* eventHero, i32 x, i32 y) {
             exitCount = 0;
             for (exitY = 0; exitY < MAP_HEIGHT; ++exitY) {
                 for (exitX = 0; exitX < MAP_WIDTH; ++exitX) {
-                    if ((gpGame->m_worldMap.GetCell(exitX, exitY)->m_triggerType).value()
+                    if ((gpGame->m_worldMap.GetCell(exitX, exitY)->m_triggerType)
                             == static_cast<u8>(eventType | MAP_TRIGGER_ACTION_FLAG)
                         && gpGame->m_worldMap.GetCell(exitX, exitY)->m_objectIndex
                                == cell->m_objectIndex
@@ -6127,7 +6127,7 @@ void advManager::DoAIEvent(mapCell* cell, hero* eventHero, i32 x, i32 y) {
                     exitCount = Random(1, exitCount);
                 for (exitY = 0; exitY < MAP_HEIGHT; ++exitY) {
                     for (exitX = 0; exitX < MAP_WIDTH; ++exitX) {
-                        if ((gpGame->m_worldMap.GetCell(exitX, exitY)->m_triggerType).value()
+                        if ((gpGame->m_worldMap.GetCell(exitX, exitY)->m_triggerType)
                                 == static_cast<u8>(eventType | MAP_TRIGGER_ACTION_FLAG)
                             && gpGame->m_worldMap.GetCell(exitX, exitY)->m_objectIndex
                                    == cell->m_objectIndex

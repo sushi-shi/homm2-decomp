@@ -50,7 +50,7 @@ struct boatRecord {
     i8 x;
     i8 y;
     i8 direction;
-    H2OpenCodeStorage<MapTriggerCode, u8> savedTriggerType;
+    u8 savedTriggerType;
     u8 savedEventData;
     i8 heroId;
     i8 owner;
