@@ -11,7 +11,7 @@ import sys
 from homm2.core.paths import REPO
 
 COMMANDS = ("init inspect toolchain configure build link match play labels model delink "
-            "compare audit sema permute lsp ghidra verify workflow clean localization tool")
+            "compare audit sema permute lsp ghidra verify workflow clean ripple localization tool")
 
 #: Older spellings kept while other branches and notes use them.
 ALIASES = {
@@ -401,6 +401,10 @@ def main(argv=None):
     if cmd == "clean":
         # Derive the shipped tree from the matching tree; see homm2/clean/__init__.py.
         from homm2.clean.clean_source import main as m
+        return m(rest)
+    if cmd == "ripple":
+        # Carry a change to the downstream branches (config/branches.toml).
+        from homm2.workflow.ripple import main as m
         return m(rest)
     if cmd == "localization":
         return py("homm2.graph.localization", *rest)

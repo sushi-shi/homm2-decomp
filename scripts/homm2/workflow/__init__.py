@@ -1,1 +1,1 @@
-"""homm2.workflow - `homm2 workflow` - source formatting and header bootstrap."""
+"""homm2.workflow - moving changes between branches, source formatting and header bootstrap."""

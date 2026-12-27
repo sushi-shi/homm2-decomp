@@ -25,6 +25,7 @@ refuses another image rather than answering for the game.
 | `ghidra` | `ghidra` | The optional Ghidra project |
 | `workflow format [--check]` | `workflow` | Header and enum formatting |
 | `clean` | `clean` | The generated source trees ([clean source](clean-source.md)) |
+| `ripple [status\|export\|merge]` | `workflow.ripple` | What each branch lacks, and the step that carries it ([ripple](tooling/ripple.md)) |
 | `localization` | `graph.localization` | The text-catalog source gate ([localization](localization.md)) |
 | `tool <name>` | `cli`, `tool.wine` | One era tool: `wine cl ml link rc objdiff delinker` |
 

@@ -114,13 +114,14 @@ packages mirror the command structure:
 | `permute/` | `homm2 permute`: source-variant and TU-state searches |
 | `audit/` | `homm2 audit <tool>`: on-demand campaign audits |
 | `clean/` | `homm2 clean`: the generated source trees |
-| `workflow/` | `homm2 workflow format`: header and enum formatting |
+| `workflow/` | `homm2 ripple`: carrying changes to the other branches; `homm2 workflow format`: header and enum formatting |
 | `tool/`, `ghidra/` | era-tool drivers (`wine`); the optional Ghidra project |
 | `manifest`, `toolchain`, `init`, `cli` | `config/units.toml`; `homm2 toolchain`; `homm2 init`; the command line |
 
-The only tests are game-behaviour tests (`scripts/homm2/verify/behaviour/`, run by
+Most tests are game-behaviour tests (`scripts/homm2/verify/behaviour/`, run by
 `homm2 verify behaviour`): they check what the reconstructed code does, not how the
-tooling matches it. Add a tool to its role package, not to a new top-level file.
+tooling matches it. `homm2 ripple` changes the published branches, so it has tests
+of its own (`python3 -m unittest homm2.workflow.test_ripple`). Add a tool to its role package, not to a new top-level file.
 Every entry point keeps `homm2.core.usage.logged` (`homm2 audit usage`).
 
 ## Repository model

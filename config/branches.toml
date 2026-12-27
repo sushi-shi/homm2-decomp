@@ -1,0 +1,156 @@
+# Start a change on the branch that owns it. `homm2 ripple` carries it
+# downstream (docs/tooling/ripple.md, .agents/skills/ripple/SKILL.md).
+#
+#   decomp --export--> source --merge--> engine --merge--> new-world
+#      |                                   |                 |
+#      +--report--> Price of Loyalty       +-- Ironfist*     +-- Ironfist
+#      +--report--> classic
+#
+# An asterisk marks a planned variant.
+# A branch is `ref = "<branch name>"`, or `planned = true` until it exists.
+# An edge's kind says how its downstream branch takes the upstream's work:
+#   export  generated from the upstream (`homm2 clean --publish`)
+#   merge   merges the upstream tip
+#   none    shares history but is not kept in step; reported only
+# A check is a command (`run`) that has to succeed. It runs in a fresh checkout
+# of the result, or with `where = "upstream"` in the decomp checkout before
+# anything is generated from it.
+
+remote = "origin"
+
+[branch.decomp]
+ref = "decomp-gold-2.1-buka"
+about = "Byte-exact Gold 2.1 (Buka) reconstruction, evidence and matching tools"
+
+[branch.source]
+ref = "source-gold-2.1-buka"
+about = "Generated C++ of the game and the scenario editor. Never edit by hand."
+
+[branch.engine]
+ref = "engine-gold-2.1-buka"
+about = "Small C++ improvements. Keep Gold 2.1 behavior, bugs and file formats by default."
+
+[branch.new-world]
+ref = "new-world"
+about = "Large refactors and the native port: Linux, Windows, browser"
+
+[branch.ironfist]
+planned = true
+about = "Project Ironfist on the shared engine"
+
+[branch.new-world-ironfist]
+ref = "new-world-ironfist"
+about = "Project Ironfist on New World"
+
+[branch.pol]
+ref = "decomp-pol-2.0"
+about = "Price of Loyalty 2.0 (1997) reconstruction, with its own tools"
+
+[branch.source-pol]
+ref = "source-pol-2.0"
+about = "Generated C++ of Price of Loyalty 2.0"
+
+[branch.classic]
+ref = "classic-gold-2.1-buka"
+about = "The Gold 2.1 source written out in Russian, for reading only"
+
+[branch.classic-pol]
+ref = "classic-pol-2.0"
+about = "The Price of Loyalty source with integer enums, for reading only"
+
+[branch.source-ironfist]
+ref = "source-ironfist"
+about = "The first port of Project Ironfist, replaced by new-world-ironfist"
+
+[[edge]]
+from = "decomp"
+to = "source"
+kind = "export"
+
+# The generated source needs a current compiler, so only decomp can show that
+# the original programs still come out byte for byte. `--image` makes each check
+# fail when that program's original is not staged.
+[[edge.check]]
+name = "byte-exact game"
+where = "upstream"
+run = ["homm2", "--image", "game", "build", "verify"]
+
+[[edge.check]]
+name = "byte-exact scenario editor"
+where = "upstream"
+run = ["homm2", "--image", "editor", "build", "verify"]
+
+[[edge.check]]
+name = "game and editor, Russian"
+run = ["nix", "build", "--no-link", ".#all"]
+
+[[edge.check]]
+name = "game and editor, English"
+run = ["nix", "build", "--no-link", ".#all-en"]
+
+[[edge]]
+from = "source"
+to = "engine"
+kind = "merge"
+
+[[edge.check]]
+name = "game and editor, Russian"
+run = ["nix", "build", "--no-link", ".#all"]
+
+[[edge.check]]
+name = "game and editor, English"
+run = ["nix", "build", "--no-link", ".#all-en"]
+
+# Linux with and without sanitizers, Windows, the browser and their tests.
+[[edge]]
+from = "engine"
+to = "new-world"
+kind = "merge"
+
+[[edge.check]]
+name = "every system and its tests"
+run = ["nix", "flake", "check"]
+
+[[edge]]
+from = "engine"
+to = "ironfist"
+kind = "merge"
+
+[[edge]]
+from = "new-world"
+to = "new-world-ironfist"
+kind = "merge"
+
+[[edge.check]]
+name = "every system and its tests"
+run = ["nix", "flake", "check"]
+
+[[edge]]
+from = "decomp"
+to = "pol"
+kind = "none"
+note = "another edition with its own compiler and tools; nothing is carried to it"
+
+[[edge]]
+from = "pol"
+to = "source-pol"
+kind = "none"
+note = "exported by hand from a decomp-pol-2.0 checkout"
+
+[[edge]]
+from = "decomp"
+to = "classic"
+kind = "none"
+note = "a copy for reading; nothing builds or merges it"
+
+[[edge]]
+from = "pol"
+to = "classic-pol"
+kind = "none"
+note = "a copy for reading; nothing builds or merges it"
+
+[[edge]]
+from = "new-world"
+to = "source-ironfist"
+kind = "none"
+note = "replaced by new-world-ironfist; nothing is carried to it"

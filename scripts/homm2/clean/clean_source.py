@@ -31,6 +31,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from homm2.workflow import ripple
 from homm2.core.paths import REPO
 
 # How many offending sites a diagnostic lists before summarising the rest. A
@@ -2090,6 +2091,12 @@ def publish(
     )
     if git("status", "--porcelain"):
         raise SystemExit("refusing to publish from a dirty source worktree")
+    # The engine starts at an export and can still carry its generated message,
+    # so its place in the branch graph is what protects it.
+    if (source_root / ripple.CONFIG).is_file():
+        for edge in ripple.load_file(source_root).edges:
+            if edge.kind == "merge" and edge.down.ref == branch:
+                raise SystemExit(f"{branch} takes merges: homm2 ripple merge {edge.down.key}")
 
     subprocess.run(
         ("git", "check-ref-format", "--branch", branch),
@@ -2271,7 +2278,7 @@ def publish(
             # Cleanup on the way out of a failure must not mask the failure.
             subprocess.run(
                 ("git", "worktree", "remove", "--force", str(worktree)),
-                cwd=REPO,
+                cwd=source_root,
                 capture_output=True,
                 check=False,
             )
