@@ -11,8 +11,8 @@ decomp branch, and small C++ improvements that keep the original behavior belong
 on the engine. Platform, localization and runtime changes belong here and flow
 onward to `new-world-ironfist`.
 
-Proven retail defects and deliberately replaced subsystems are tracked in
-[Intentional retail divergences](retail-divergences.md).
+Bugs of the original are [optional fixes](optional-fixes.md). What differs with
+and without them is in [retail-divergences.md](retail-divergences.md).
 
 ```text
 include/PLATFORM/          interfaces
@@ -39,6 +39,15 @@ executable folder, then the current directory. On Linux it also checks
 `$XDG_DATA_HOME/homm2`, `$XDG_DATA_HOME/homm2/data` and `~/games/homm2`. Names below the root are matched case-insensitively on every
 host, and host paths are UTF-8 (the wide API on Windows). When an archive
 cannot be opened, the error names the host path that was tried.
+
+These archives are tested (SHA-256):
+
+```text
+7a11c86db8ec8fbf19d810c1f7ebf9d8520f63fbdc42d6f51f7538654004315d  HEROES2.AGG   (GOG, English)
+1f3edad1bb88052da50b3fae5d00e8f7e73dd977f356463022aab132b54f4d41  HEROES2X.AGG  (GOG, English)
+da08a14cc545f6708bd2b746edd7ea7fa0eb7d0ed26f6e54ab8e6ccb2e735e19  heroes2.agg   (Buka, Russian)
+68f12a2ca2dd1a000e1136ad70f38b19116686c2a7a0e9a0860528d998b52afd  heroes2x.agg  (Buka, Russian)
+```
 
 Other targets:
 
