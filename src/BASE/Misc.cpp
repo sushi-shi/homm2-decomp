@@ -466,7 +466,11 @@ void SetGameDefaults(void) {
         gConfig.gfx[i].showMenu = 1;
         gConfig.gfx[i].x = DEFAULT_WINDOW_ORIGIN;
         gConfig.gfx[i].y = DEFAULT_WINDOW_ORIGIN;
+#if HOMM2_FIX_BUGS
+        gConfig.gfx[i].colorMouseCursor = true;
+#else
         gConfig.gfx[i].colorMouseCursor = false;
+#endif
         gConfig.gfx[i].fullScreen = true;
         if (giMainVideoModeWidth <= LOGICAL_SCREEN_WIDTH) {
             gConfig.gfx[i].width = DEFAULT_SMALL_WINDOW_WIDTH;

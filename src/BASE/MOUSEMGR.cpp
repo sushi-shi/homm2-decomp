@@ -198,6 +198,10 @@ void mouseManager::SetPointer(const char* name, i32 frame, MouseCursorType curso
                 m_cursorFrame = MOUSE_INVALID_CURSOR_FRAME;
                 m_cursorReady = wasCursorReady;
             }
+#if HOMM2_FIX_BUGS
+            // Two kinds of cursor can share a frame number but not a picture.
+            m_cursorFrame = MOUSE_INVALID_CURSOR_FRAME;
+#endif
         }
         SetPointer(frame);
         gpResourceManager->RestorePosition();

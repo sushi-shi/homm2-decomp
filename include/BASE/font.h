@@ -85,7 +85,11 @@ public:
     void DrawString(const char* text, i32 x, i32 y, FontDrawMode mode);
     i32 GetCharacterWidth(u8 character);
     void ExtractLine(const char* text, char* line, i32* position, i32 maxWidth, i32* lineWidth, u8 lastLine);
-    void DrawBoundedString(const char* text, i32 x, i32 y, i32 width, i32 height, FontDrawMode mode, FontAlignment align);
+    // `clip` limits what is painted without moving or wrapping the text.
+    void DrawBoundedString(
+        const char* text, i32 x, i32 y, i32 width, i32 height, FontDrawMode mode, FontAlignment align,
+        const struct SLimitData* clip = NULL
+    );
 
     i32 LineLength(const char* text, i32 maxW);
     i32 LineWidth(const char* text);

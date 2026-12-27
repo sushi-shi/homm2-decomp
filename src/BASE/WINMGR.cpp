@@ -552,7 +552,11 @@ void heroWindowManager::FizzleForward(
     if (bShowIt == false)
         return;
     gbEnlargeScreenBlit = false;
+#if HOMM2_FIX_BUGS
+    tickStart = KBTickCount();
+#else
     tickStart = 0;
+#endif
     if (x < 0) {
         width += x;
         x = 0;

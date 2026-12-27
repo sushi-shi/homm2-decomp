@@ -321,9 +321,23 @@ void font::DrawBoundedString(
     i32 width,
     i32 height,
     FontDrawMode mode,
-    FontAlignment align
+    FontAlignment align,
+    const SLimitData* clip
 ) {
-
+    i32 clipX = x;
+    i32 clipY = y;
+    i32 clipWidth = width;
+    i32 clipHeight = height;
+    if (clip != NULL) {
+        const i32 right = clip->right < x + width - 1 ? clip->right : x + width - 1;
+        const i32 bottom = clip->bottom < y + height - 1 ? clip->bottom : y + height - 1;
+        clipX = clip->left > x ? clip->left : x;
+        clipY = clip->top > y ? clip->top : y;
+        clipWidth = right - clipX + 1;
+        clipHeight = bottom - clipY + 1;
+        if (clipWidth <= 0 || clipHeight <= 0)
+            return;
+    }
 
     i32 length = strlen(text);
     char blank [[maybe_unused]] = ' ';
@@ -346,7 +360,11 @@ void font::DrawBoundedString(
             yPosition = (height - totalH) / CENTER_DIVISOR;
     }
     m_highlight = false;
+#if HOMM2_FIX_BUGS
+    while (position < length && text[position] != 0 && (yPosition + m_height <= height || yPosition == 0)) {
+#else
     while (position < length && line[position] != 0 && (yPosition + m_height <= height || yPosition == 0)) {
+#endif
         if (yPosition + m_height * WRAP_HEIGHT_LINE_COUNT > height)
             ExtractLine(text, line, &position, width, &lineWidth, 1);
         else
@@ -362,7 +380,9 @@ void font::DrawBoundedString(
             xPosition = width - lineWidth;
             break;
         }
-        DrawStringExecute(line, xPosition + x, yPosition + y, drawMode, x, y, width, height);
+        DrawStringExecute(
+            line, xPosition + x, yPosition + y, drawMode, clipX, clipY, clipWidth, clipHeight
+        );
         yPosition += m_height;
         lineWidth = 0;
     }
@@ -400,6 +420,10 @@ i32 font::LineWidth(const char* text) {
             lineWidth += GetCharacterWidth(cursor[index]);
             index++;
         }
+#if HOMM2_FIX_BUGS
+        if (cursor[index] == '\n')
+            break;
+#endif
     }
     return lineWidth;
 }
