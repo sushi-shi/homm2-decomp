@@ -1,14 +1,14 @@
 # Native port
 
-The maintained branch chain is:
+A change passes through the branches in this order:
 
 ```text
-decomp-gold-2.1-buka -> source-gold-2.1-buka -> port -> source-ironfist -> port-ironfist
+decomp-gold-2.1-buka -> source-gold-2.1-buka -> engine-gold-2.1-buka -> new-world -> new-world-ironfist
 ```
 
-`port` is the portable Gold 2.1 line. Matching-only changes stay on the
-decomp branches; portable platform, localization, and runtime changes belong
-here and flow onward through `source-ironfist` to `port-ironfist`.
+`new-world` is the portable Gold 2.1 line. Platform, localization and runtime
+changes belong there and flow onward to this branch, `new-world-ironfist`, which
+adds Project Ironfist.
 
 Proven retail defects and deliberately replaced subsystems are tracked in
 [Intentional retail divergences](retail-divergences.md).
@@ -30,7 +30,7 @@ The native build needs an installed copy of the game data:
 HOMM2_DATA=/path/to/heroes2 nix run .
 ```
 
-On the `source-ironfist` or `port-ironfist` branch, install the pinned Ironfist
+On this branch, install the pinned Ironfist
 resource payload into the same writable game directory first:
 
 ```sh
@@ -104,7 +104,7 @@ settings and crash reports go there instead of SDL's preference folder. The
 store copy is read-only and never written. The package overrides as
 `.override { game = ...; locale = "ru"; stateName = "..."; }`; the module's
 options (`programs.homm2.game`, `.locale`, `.package`, and `.edition`, which
-is `ironfist` here and `gold` on `port`) do the same. The bare program stays
+is `ironfist` here and `gold` on `new-world`) do the same. The bare program stays
 available as `nix run .#native`.
 
 ## Web
