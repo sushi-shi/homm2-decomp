@@ -77,6 +77,7 @@ void SetupRecruitWin(
 
     utf8::Format(label, "%d", goldCost);
     message.payload.widget.id = GOLD_COST_CONTROL;
+    message.payload.widget.data.text = label;
     window->BroadcastMessage(message);
     if (resourceType != RES_NONE) {
         utf8::Format(label, "%d", resourceCost);
