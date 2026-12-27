@@ -19,7 +19,7 @@ ordinary VC6 executables under `build/ordinary/<locale>/`. They use raw objects,
 source-backed import definitions and one LINK pass: no retail executable,
 delinking, COFF transforms, matching report or MAX updates. English requires
 `--no-match`; it must never populate the Russian matching-object directory.
-The [decomp README](../README.md#quickstart) covers initial setup.
+The [decomp README](../README.md#getting-started) covers initial setup.
 
 The generated source branch retains the authored IDs, English registry and
 Russian PO. Its standalone `./build.py --ru` / `./build.py --en` selects separate
