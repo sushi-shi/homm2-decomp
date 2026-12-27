@@ -233,6 +233,9 @@ void wsSendMessage(
             );
             if (iRc == SOCKET_ERROR) {
                 error = WSAGetLastError();
+#if HOMM2_FIX_BUGS
+                ++attemptCount;
+#endif
                 if (attemptCount < SEND_ATTEMPT_LIMIT) {
                     DelayMilli(WS_TRANSPORT_SEND_RETRY_DELAY);
                     goto sendPacket;

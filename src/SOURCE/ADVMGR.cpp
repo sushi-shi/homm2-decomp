@@ -2454,6 +2454,10 @@ i32 advManager::ProcessSearch(i32 x, i32 y) {
     i32 gaveArtifact [[maybe_unused]];
 
     sample = NULL;
+#if HOMM2_FIX_BUGS
+    if (gpCurPlayer->m_currentHero < 0)
+        return 0;
+#endif
     hero = GetHeroSlot(gpCurPlayer->m_currentHero);
 
     if (hero->m_remainingMobility != hero->m_mobility) {
@@ -4098,8 +4102,14 @@ void advManager::UpdateRadar(i32 updateScreen, b32 partial) {
                                 && i < MAP_WIDTH - 1
                                 && m_mapData->GetCell(i - 1, j)->m_triggerType
                                        == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE)))
+#if HOMM2_FIX_BUGS
+                            || (i + 1 < MAP_WIDTH
+                                && m_mapData->GetCell(i + 1, j)->m_triggerType
+                                       == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE)))) {
+#else
                             || m_mapData->GetCell(i + 1, j)->m_triggerType
                                    == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE))) {
+#endif
                             setId = TILESET_OBJNTOWN;
                         }
 
@@ -7125,7 +7135,11 @@ b32 advManager::ComboDraw(i32 originX, i32 originY, b32 animate) {
 
     m_previousOriginX = m_mapOriginX;
     m_previousOriginY = m_mapOriginY;
+#if HOMM2_FIX_BUGS
+    memset(bComboDraw, 0, sizeof(bComboDraw));
+#else
     memset(bComboDraw, 0, COMBO_CLEAR_BYTES);
+#endif
     m_comboHeroDrawn = false;
 
     for (drawY = 0; drawY < VIEW_CELL_COUNT; ++drawY) {
@@ -9040,6 +9054,9 @@ void ComputeAdvNetControl(void) {
                     gbThisNetGotAdventureControl = gbThisNetHumanPlayer[player];
                     return;
                 }
+#if HOMM2_FIX_BUGS
+                player = (player + 1) % GAME_PLAYER_COUNT;
+#endif
             }
         }
 

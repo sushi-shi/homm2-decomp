@@ -141,7 +141,11 @@ void RemoteMain(RemoteGameMode gameMode) {
     for (player = 0; player < REMOTE_QUEUE_CAPACITY; player++)
         rcvBuf[player] = NULL;
     LogStr("RM 5");
+#if HOMM2_FIX_BUGS
+    memset(iLastIds, 0, sizeof(iLastIds));
+#else
     memset(iLastIds, 0, REMOTE_RECENT_ID_COUNT);
+#endif
     GameMode = gameMode;
     LogStr("RM 6");
     memset(gsNetPlayerInfo, 0, sizeof(gsNetPlayerInfo));

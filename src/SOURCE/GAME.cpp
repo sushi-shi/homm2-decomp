@@ -5800,8 +5800,18 @@ void game::SetupTowns(void) {
             dwellingCount =
                 defaultDwellingRoll[Random(0, 99) / DEFAULT_DWELLING_ROLL_BUCKET_COUNT];
             castle->m_buildings |= H2EnumIndex(TOWN_BUILDING_DWELLING_1);
-            if (!gbHumanPlayer[H2EnumIndex(castle->m_owner)] && dwellingCount == 1 && Random(1, 10) < 4)
+#if HOMM2_FIX_BUGS
+            if ((castle->m_owner == -1 || !gbHumanPlayer[H2EnumIndex(castle->m_owner)])
+                && dwellingCount == 1 && Random(1, 10) < 4)
                 dwellingCount++;
+#else
+            // For a town without an owner the original reads the variable before
+            // the table: whether the last path search has finished.
+            if (!(castle->m_owner == -1 ? giFullySeeded
+                                        : gbHumanPlayer[H2EnumIndex(castle->m_owner)])
+                && dwellingCount == 1 && Random(1, 10) < 4)
+                dwellingCount++;
+#endif
             if (--dwellingCount != 0) {
                 castle->m_buildings |= H2EnumIndex(TOWN_BUILDING_DWELLING_2);
                 dwellingCount--;
@@ -6963,7 +6973,11 @@ void CreateDiffFile(
         matchLength = length;
         while (1) {
             if (position + length >= oldSize || position + length >= joinSize) {
+#if HOMM2_FIX_BUGS
+                length = joinSize - position;
+#else
                 length = oldSize - position;
+#endif
                 WriteDiffHeaderInfo(1, length, diffOut, &diffTotal);
                 memcpy(diffOut + diffTotal, fullData + position, length);
                 diffTotal += length;
