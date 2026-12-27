@@ -1,4 +1,4 @@
-# Heroes of Might and Magic II — Project Ironfist, native port
+# Heroes of Might and Magic II: New World with Project Ironfist
 
 Project Ironfist's feature set integrated into the native port of Heroes of
 Might and Magic II Gold 2.1 (Buka), built from the reconstructed C++ source. It
@@ -10,28 +10,34 @@ game upgraded with The Price of Loyalty); game data is not bundled.
 ## Branches
 
 ```text
-decomp-pol-2.0 -------------------> decomp-gold-2.1-buka
-    |                                   |
-    +------------------+                +------------------------+
-    |                  |                |                        |
-    v                  v                v                        v
-source-pol-2.0     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-buka
-    |                                   |
-    +-----------------+-----------------+
-                      |
-                      v
-                    port --------> source-ironfist --------> port-ironfist (you are here)
+decomp-gold-2.1-buka
+    | export
+    v
+source-gold-2.1-buka
+    | merge
+    v
+engine-gold-2.1-buka
+    | merge
+    v
+new-world
+    | merge
+    v
+new-world-ironfist (you are here)
 ```
 
-- [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches) — Price of Loyalty 2.0 `HEROES2W.EXE` (1997), VC4.2
-- [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) — Clean source, PoL 2.0
-- [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) — Reading view, PoL 2.0
-- [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) — Gold 2.1 (Buka) game and editor, byte-identical
-- [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) — Clean source, Gold 2.1 (ru/en)
-- [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches) — Reading view, UTF-8 Russian
-- [`port`](https://github.com/sushi-shi/homm2-decomp/tree/port#branches) — Native port: Linux, Windows, browser
-- [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) — Project Ironfist on the source
-- [`port-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/port-ironfist#branches) — Project Ironfist on the port
+| Branch | Contents |
+| --- | --- |
+| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) | The reconstruction of the Gold 2.1 (Buka) game and scenario editor, byte-identical, with its evidence and tools |
+| [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) | The same source without the tools, in English and Russian. Generated from the branch above. |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka#branches) | Small C++ improvements. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world#branches) | Large refactors and the native port: Linux, Windows and the browser |
+| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist#branches) | Project Ironfist on the native port |
+| [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) | The first port of Project Ironfist, replaced by the branch above |
+| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches), [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) | The reconstruction of Price of Loyalty 2.0 (1997) and the source generated from it |
+| [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches), [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) | Copies of the two sources for reading, with plain integer enums. The Gold one has its text in Russian. |
+
+A change starts on the branch that owns it and reaches the ones below it in
+this order. [How changes move between branches](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md)
 
 ## Play on Linux
 
@@ -44,7 +50,7 @@ copy separate from the Gold port because Ironfist installs its own resources.
 1. Clone this branch and enter it:
 
    ```sh
-   git clone --branch port-ironfist --single-branch \
+   git clone --branch new-world-ironfist --single-branch \
      https://github.com/sushi-shi/homm2-decomp.git homm2-ironfist
    cd homm2-ironfist
    ```
@@ -129,7 +135,7 @@ Add this branch and a local folder holding your copy of the game to your
 flake inputs:
 
 ```nix
-inputs.homm2.url = "github:sushi-shi/homm2-decomp/port-ironfist";
+inputs.homm2.url = "github:sushi-shi/homm2-decomp/new-world-ironfist";
 inputs.homm2-game = {
   url = "path:/path/to/heroes2";
   flake = false;
@@ -168,7 +174,7 @@ heroes2-ironfist
 ```
 
 `edition = "ironfist"` is this branch's only edition and its default; the
-`port` branch's is `gold`. Ironfist keeps saves, high scores and settings in
+`new-world` branch's is `gold`. Ironfist keeps saves, high scores and settings in
 `~/.local/share/homm2/ironfist`, apart from the Gold port's. `locale = "ru"`
 starts the game in Russian whatever your locale (it needs a Buka copy's
 Cyrillic font). Without `game`, `heroes2-ironfist` reads `HOMM2_DATA`, which
@@ -178,7 +184,7 @@ must already hold the Ironfist resources; see
 ## Controls
 
 The game is played with the mouse, as the original was, with the keys of the
-`port` branch. **F4** toggles fullscreen, **Shift+F4** cycles scaling and
+`new-world` branch. **F4** toggles fullscreen, **Shift+F4** cycles scaling and
 **Ctrl+F4** toggles VSync; settings persist between runs (see
 [display controls](docs/porting.md#display-controls)).
 
@@ -251,8 +257,8 @@ Windows program. Point `HOMM2_DATA` at your writable copy of the complete game.
 
 ```sh
 export HOMM2_DATA=/path/to/heroes2-ironfist
-nix run github:sushi-shi/homm2-decomp/port-ironfist#ironfist-resources -- "$HOMM2_DATA"
-nix build github:sushi-shi/homm2-decomp/port-ironfist#homm2-windows
+nix run github:sushi-shi/homm2-decomp/new-world-ironfist#ironfist-resources -- "$HOMM2_DATA"
+nix build github:sushi-shi/homm2-decomp/new-world-ironfist#homm2-windows
 cp -R result/bin/. "$HOMM2_DATA/"
 ```
 

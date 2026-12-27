@@ -1,6 +1,6 @@
 # Ironfist integration architecture
 
-`port-ironfist` is the maintained integration of Project Ironfist's feature
+`new-world-ironfist` is the maintained integration of Project Ironfist's feature
 set with the recovered Gold 2.1 engine. It succeeds the direct `source-ironfist` port.
 The public compatibility target remains the pinned Project Ironfist source at
 `314932011ed5308efb9f35cecc62e8ca638a7375`; the internal C++ architecture is
@@ -32,7 +32,7 @@ that rule.
 
 ## Mechanics and owners
 
-| Mechanic | Owner in `port-ironfist` |
+| Mechanic | Owner in `new-world-ironfist` |
 |---|---|
 | shared visibility and propagation | `game` |
 | AI army-sharing policy | `game` |

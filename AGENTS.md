@@ -1,8 +1,8 @@
-# Heroes of Might and Magic II: `port-ironfist`
+# Heroes of Might and Magic II: New World with Project Ironfist
 
-This branch carries Project Ironfist's features on the native port of Heroes of
-Might and Magic II Gold 2.1 (Buka), with its mechanics in the game's own
-classes. It is built from `source-ironfist` and takes in `port`'s changes.
+`new-world-ironfist` carries Project Ironfist's features on the native port of
+Heroes of Might and Magic II Gold 2.1 (Buka), with its mechanics in the game's
+own classes. It merges `new-world`.
 
 ## Build, run and test
 
@@ -38,9 +38,15 @@ HOMM2_DATA=DIR nix run          # heroes2-ironfist; .#web packs and serves the p
 
 ## Branch rules
 
-- `port` and the edition sources (`source-gold-2.1-buka`, `source-pol-2.0`) stay
-  faithful to retail behaviour; `docs/retail-divergences.md` lists what must differ.
-- `source-ironfist` and `port-ironfist` fix bugs as normal code.
+- This branch fixes bugs as normal code. `new-world` and the branches before it
+  stay faithful to retail behaviour; `docs/retail-divergences.md` lists what must
+  differ.
+- A change that is not about Ironfist belongs further up: on `new-world` for the
+  platforms and large refactors, on `engine-gold-2.1-buka` for small C++
+  improvements, on `decomp-gold-2.1-buka` for the reconstruction and its texts.
+- `new-world` is merged into this branch with
+  [`homm2 ripple merge new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md#merge)
+  from a checkout of `decomp-gold-2.1-buka`; `nix flake check` has to pass.
 - Windows builds stay fully static: `HMM2PL.exe` imports only Windows' own DLLs.
 - Merge only changes that add no new complexity.
 - Don't commit game data or retail binaries.

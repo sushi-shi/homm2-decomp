@@ -1,6 +1,6 @@
 # Ironfist equivalence audit
 
-The portable `port-ironfist` branch integrates Project Ironfist's game
+The portable `new-world-ironfist` branch integrates Project Ironfist's game
 changes; it is not a byte-identical rebuild of an Ironfist Windows executable.
 It keeps the recovered Heroes II Gold 2.1 engine and expresses Ironfist's
 changes through recovered fields, owning game classes, a separate extension
