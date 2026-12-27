@@ -14,8 +14,8 @@
         editor = [ "EDT2PL.exe" ];
         all = [ "HMM2PL.exe" "EDT2PL.exe" ];
       };
-      programFor = target: locale: mingw.clangStdenv.mkDerivation {
-        pname = "homm2-gold-buka-${target}";
+      programFor = target: locale: fixBugs: mingw.clangStdenv.mkDerivation {
+        pname = "homm2-gold-buka-${target}${pkgs.lib.optionalString fixBugs "-fixed"}";
         version = "2.1";
         src = ./.;
         nativeBuildInputs = [
@@ -41,7 +41,8 @@
             sed -i "s|--target=i686-w64-windows-gnu ||g" "$graph"
           done
           if test -f build.py; then
-            python3 build.py --${locale} --target ${target}
+            python3 build.py --${locale} --target ${target} \
+              ${pkgs.lib.optionalString fixBugs "--fix-bugs"}
           else
             ninja -k 0 ${target}
           fi
@@ -52,7 +53,7 @@
           mkdir -p "$out"
           for program in ${pkgs.lib.concatStringsSep " " programs.${target}}; do
             if test -f build.py; then
-              cp "build/${locale}/$program" "$out/"
+              cp "build/${locale}${pkgs.lib.optionalString fixBugs "-fixed"}/$program" "$out/"
             else
               cp "build/$program" "$out/"
             fi
@@ -64,14 +65,17 @@
       };
     in {
       packages.${system} = {
-        game = programFor "game" "ru";
-        game-en = programFor "game" "en";
-        editor = programFor "editor" "ru";
-        editor-en = programFor "editor" "en";
-        all = programFor "all" "ru";
-        all-en = programFor "all" "en";
-        default = programFor "game" "ru";
+        game = programFor "game" "ru" false;
+        game-en = programFor "game" "en" false;
+        editor = programFor "editor" "ru" false;
+        editor-en = programFor "editor" "en" false;
+        all = programFor "all" "ru" false;
+        all-en = programFor "all" "en" false;
+        # With the fixes of docs/optional-fixes.md.
+        all-fixed = programFor "all" "ru" true;
+        all-en-fixed = programFor "all" "en" true;
+        default = programFor "game" "ru" false;
       };
-      devShells.${system}.default = programFor "all" "ru";
+      devShells.${system}.default = programFor "all" "ru" false;
     };
 }
