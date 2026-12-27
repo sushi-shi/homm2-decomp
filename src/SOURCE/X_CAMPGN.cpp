@@ -659,7 +659,11 @@ void ExpCampaign::UpdateInfo(b32 redraw) {
                         utf8::Copy(gText, GLOBAL_TEXT_BUFFER_SIZE, localization::Tr("campaign.bonus.artifact.gauntlets")  );
                         break;
                     case ARTIFACT_MAJOR_SCROLL:
+#if HOMM2_FIX_BUGS
                         utf8::Copy(gText, GLOBAL_TEXT_BUFFER_SIZE, localization::Tr("campaign.bonus.artifact.major_scroll"));
+#else
+                        utf8::Copy(gText, GLOBAL_TEXT_BUFFER_SIZE, localization::Tr("campaign.bonus.artifact.minor_scroll"));
+#endif
                         break;
                     case ARTIFACT_FOREMOST_SCROLL:
                         utf8::Copy(gText, GLOBAL_TEXT_BUFFER_SIZE, localization::Tr("campaign.bonus.artifact.foremost_scroll"));

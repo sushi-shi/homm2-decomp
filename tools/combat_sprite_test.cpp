@@ -1,5 +1,7 @@
-// Compare incremental combat redraws with a fresh full render. No game assets
-// are needed: the rows exercise each ICN run type, including shadow/recolour.
+// Redraw parts of a combat sprite and compare the screen: with the bug fixes
+// with a fresh full render, without them with a small model of what the
+// original paints. No game assets are needed: the rows exercise each ICN run
+// type, including shadow/recolour.
 #include <BASE/icon.h>
 #include <BASE/bitmap.h>
 #include <BASE/heroWindowManager.h>
@@ -92,6 +94,38 @@ resourceManager ResourceManager;
 heroWindowManager* gpWindowManager = &WindowManager;
 resourceManager* gpResourceManager = &ResourceManager;
 
+#if !HOMM2_FIX_BUGS
+namespace {
+// What the original paints for IconBody, one row per run type. It clips only a
+// plain sprite to the redrawn rectangle, and leaves out a mirrored run of one
+// colour or shadow that crosses an edge. The effects are those of main().
+void PaintLikeTheOriginal(std::vector<u8>& pixels, bool mirrored, int effect) {
+    const bool limited = gbLimitToExtent && effect == 0;
+    const int left = limited ? giMinExtentX : 0, right = limited ? giMaxExtentX : Width - 1;
+    const int top = limited ? giMinExtentY : 0, bottom = limited ? giMaxExtentY : 443;
+    const int shift = effect == 2 ? (mirrored ? -2 : 2) : 0;
+    const int first = SpriteX + shift, last = first + SpriteWidth - 1;
+    for (int row = 0; row < SpriteHeight; ++row) {
+        const int y = SpriteY + row;
+        const bool literal = row == 3;
+        if (y < top || y > bottom || (mirrored && !literal && (first < left || last > right)))
+            continue;
+        for (int x = std::max(first, left); x <= std::min(last, right); ++x) {
+            u8& pixel = pixels[y * Width + x];
+            const int column = mirrored ? last - x : x - first;
+            const int color = literal ? column + 1 : 90;
+            if (row == 1)
+                pixel = static_cast<u8>(pixel / 2);
+            else if (row == 2)
+                pixel = 77;
+            else
+                pixel = static_cast<u8>(effect == 1 ? 255 - color : color);
+        }
+    }
+}
+}
+#endif
+
 int main() {
     for (auto& set : uDimPal)
         for (auto& level : set)
@@ -109,6 +143,9 @@ int main() {
     WindowManager.m_screen = &screen;
     const std::vector<u8> background(Width * Height, 200);
     int failures = 0;
+#if !HOMM2_FIX_BUGS
+    int visibleBugs[2][3] = {};
+#endif
     for (const auto orientation : {ICON_DRAW_NORMAL, ICON_DRAW_FLIPPED}) {
         const int anchor = orientation == ICON_DRAW_NORMAL ? SpriteX : SpriteX + SpriteWidth - 1;
         for (int effect = 0; effect < 3; ++effect) {
@@ -120,6 +157,16 @@ int main() {
             SLimitData limits{};
             sprite.CombatClipDrawToBuffer(anchor, SpriteY, 0, &limits, orientation,
                                          77, colorTable, yModify);
+#if !HOMM2_FIX_BUGS
+            const bool mirrored = orientation == ICON_DRAW_FLIPPED;
+            auto complete = background;
+            PaintLikeTheOriginal(complete, mirrored, effect);
+            if (complete != expected) {
+                std::fprintf(stderr, "full render differs from the model: flipped=%d effect=%d\n",
+                    mirrored, effect);
+                ++failures;
+            }
+#endif
 
             // Restore only the dirty rectangle, as DrawFrame does, then redraw
             // an intersecting stationary sprite. Include cuts at either edge,
@@ -130,6 +177,11 @@ int main() {
                      SLimitData{SpriteX + 4, SpriteX + 6, SpriteY, SpriteY + 3},
                      SLimitData{SpriteX - 4, SpriteX + 20, SpriteY + 1, SpriteY + 1}}) {
                 auto actual = expected;
+#if !HOMM2_FIX_BUGS
+                auto wanted = expected;
+#else
+                const auto& wanted = expected;
+#endif
                 screen.m_pixels = actual.data();
                 gbLimitToExtent = true;
                 giMinExtentX = dirty.left;
@@ -143,9 +195,18 @@ int main() {
                                   actual.begin() + row * Width + dirty.left);
                     sprite.CombatClipDrawToBuffer(anchor, SpriteY, 0, &limits, orientation,
                                                  77, colorTable, yModify);
+#if !HOMM2_FIX_BUGS
+                    for (int row = dirty.top; row <= dirty.bottom; ++row)
+                        std::fill(wanted.begin() + row * Width + dirty.left,
+                                  wanted.begin() + row * Width + dirty.right + 1, background[0]);
+                    PaintLikeTheOriginal(wanted, mirrored, effect);
+#endif
                 }
-                if (actual != expected) {
-                    const auto mismatch = std::mismatch(actual.begin(), actual.end(), expected.begin());
+#if !HOMM2_FIX_BUGS
+                visibleBugs[mirrored][effect] += wanted != expected;
+#endif
+                if (actual != wanted) {
+                    const auto mismatch = std::mismatch(actual.begin(), actual.end(), wanted.begin());
                     const auto index = mismatch.first - actual.begin();
                     std::fprintf(stderr,
                         "partial redraw differs: flipped=%d effect=%d clip=(%d,%d)-(%d,%d) "
@@ -162,6 +223,11 @@ int main() {
             // A clipped run must not become a moving rectangular cutout on
             // this stationary neighbour as those bounds grow past it.
             auto growing = expected;
+#if !HOMM2_FIX_BUGS
+            auto wanted = expected;
+#else
+            const auto& wanted = expected;
+#endif
             screen.m_pixels = growing.data();
             gbLimitToExtent = true;
             for (int frame = 0; frame < 9; ++frame) {
@@ -175,7 +241,13 @@ int main() {
                               growing.begin() + row * Width + giMinExtentX);
                 sprite.CombatClipDrawToBuffer(anchor, SpriteY, 0, &limits, orientation,
                                              77, colorTable, yModify);
-                if (growing != expected) {
+#if !HOMM2_FIX_BUGS
+                for (int row = giMinExtentY; row <= giMaxExtentY; ++row)
+                    std::fill(wanted.begin() + row * Width + giMinExtentX,
+                              wanted.begin() + row * Width + giMaxExtentX + 1, background[0]);
+                PaintLikeTheOriginal(wanted, mirrored, effect);
+#endif
+                if (growing != wanted) {
                     std::fprintf(stderr,
                         "expanding redraw differs: flipped=%d effect=%d frame=%d\n",
                         orientation == ICON_DRAW_FLIPPED, effect, frame);
@@ -184,5 +256,16 @@ int main() {
             }
         }
     }
+#if !HOMM2_FIX_BUGS
+    // The model has to show the bugs, or the comparison above says nothing. A
+    // plain sprite that looks right is the only one without them.
+    for (int mirrored = 0; mirrored < 2; ++mirrored)
+        for (int effect = 0; effect < 3; ++effect)
+            if ((visibleBugs[mirrored][effect] != 0) != (mirrored != 0 || effect != 0)) {
+                std::fprintf(stderr, "model shows %d bugs: flipped=%d effect=%d\n",
+                    visibleBugs[mirrored][effect], mirrored, effect);
+                ++failures;
+            }
+#endif
     return failures == 0 ? 0 : 1;
 }

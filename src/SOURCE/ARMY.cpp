@@ -572,12 +572,14 @@ void army::DrawToBuffer(i32 x, i32 y, b32 quantityOverlayOnly) {
         }
         if (drawn != ICON_DRAW_SKIPPED) {
             utf8::Format(countText, "%d", m_displayQuantityOverride != -1 ? m_displayQuantityOverride : m_quantity);
-            // Match the status bar's damage clipping. Otherwise digits can
-            // overwrite an occluding neighbour outside the restored area;
-            // a later cursor blit exposes them as white marks on its sprite.
-            const SLimitData textClip{
-                giMinExtentX, giMaxExtentX, giMinExtentY, giMaxExtentY
-            };
+            const SLimitData* textClip = nullptr;
+#if HOMM2_FIX_BUGS
+            // The bar under the digits is clipped to the redrawn rectangle; the
+            // original draws the digits past it, over the creature in front.
+            const SLimitData extent{giMinExtentX, giMaxExtentX, giMinExtentY, giMaxExtentY};
+            if (gbLimitToExtent != false)
+                textClip = &extent;
+#endif
             smallFont->DrawBoundedString(
                 countText,
                 quantX,
@@ -586,7 +588,7 @@ void army::DrawToBuffer(i32 x, i32 y, b32 quantityOverlayOnly) {
                 QUANTITY_TEXT_HEIGHT,
                 FONT_DRAW_DEFAULT,
                 FONT_ALIGN_CENTER,
-                gbLimitToExtent ? &textClip : nullptr
+                textClip
             );
         }
     }
@@ -1538,7 +1540,12 @@ void army::DoAttack(b32 retaliation) {
     } else if (gbGenieHalf) {
         utf8::Format(
             gText, GLOBAL_TEXT_BUFFER_SIZE,
+#if HOMM2_FIX_BUGS
             localization::TrPlural("combat.genie.destroy_half", m_quantity),
+#else
+            // The original has the two forms of the verb the wrong way round.
+            localization::TrPlural("combat.genie.destroy_half", m_quantity <= 1 ? 2 : 1),
+#endif
             CREATURE_DISPLAY_NAME(m_monsterType, m_quantity)
         );
         utf8::UppercaseFirst(gText);

@@ -573,6 +573,10 @@ void heroWindowManager::FizzleForward(
     m_colorCycling = 0;
     if (delay == -1)
         delay = FIZZLE_DEFAULT_DELAY;
+#if !HOMM2_FIX_BUGS
+    // The original takes tick 0 for the start, so the first step has no delay.
+    tickStart -= delay;
+#endif
     paletteBuffer = static_cast<i8*>(H2_ALLOC(PALETTE_DATA_SIZE));
     m_fizzleWork = new bitmap(BITMAP_TYPE_NONE, static_cast<i16>(width), static_cast<i16>(height));
     fizzleTable = static_cast<i8*>(H2_ALLOC(FIZZLE_CYCLE_TABLE_BYTES));

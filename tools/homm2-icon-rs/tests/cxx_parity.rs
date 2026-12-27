@@ -2,8 +2,8 @@
 //!
 //! `build.rs` compiles the ten reconstructed translation units from the
 //! decomp tree and this test drives both implementations over generated
-//! valid streams, comparing whole surfaces byte for byte. Corrected clipping
-//! is enabled on the Rust side to check partial mirrored runs at both edges.
+//! valid streams, comparing whole surfaces byte for byte. The Rust side takes
+//! the clipping of partial mirrored runs from `HOMM2_FIX_BUGS`, like the C++ side.
 //!
 //! Deliberately outside the corpus (documented divergences):
 //! * out-of-range shadow levels (retail reads past `uDimPal`);
@@ -26,6 +26,16 @@ const PALETTE_LEN: usize = 256;
 const CANVAS_W: i32 = 48;
 const CANVAS_H: i32 = 24;
 const CLIP_MODE_CLIP: i32 = 1;
+
+/// The clipping of the C++ side: the original's, or the corrected one with
+/// `HOMM2_FIX_BUGS=1`.
+const fn quirks() -> Quirks {
+    if cfg!(homm2_fix_bugs) {
+        Quirks::corrected()
+    } else {
+        Quirks::retail()
+    }
+}
 
 unsafe extern "C" {
     fn h2cxx_validate_icon(body: *const u8, size: usize, count: i32) -> i32;
@@ -316,13 +326,13 @@ fn retail_frames_agree() {
                     if variant < 6 {
                         let blit = retail_color_variant(variant, palettes, &table, &shear);
                         blit.clip(clip)
-                            .quirks(Quirks::corrected())
+                            .quirks(quirks())
                             .draw(&mut canvas, frame, x, y)
                             .expect("colour frame");
                     } else {
                         let blit = retail_mask_variant(variant, palettes);
                         blit.clip(clip)
-                            .quirks(Quirks::corrected())
+                            .quirks(quirks())
                             .draw(&mut canvas, frame, x, y)
                             .expect("mask frame");
                     }
@@ -547,7 +557,7 @@ fn rust_draw(blit: homm2_icon::ColorBlit<'_>, case: &Case, pixels: &mut [u8]) {
     let icon = Icon::from_body(1, &case.body).expect("body parses");
     let mut canvas = Canvas::new(CANVAS_W, CANVAS_H, pixels).expect("canvas");
     blit.clip(case.clip)
-        .quirks(Quirks::corrected())
+        .quirks(quirks())
         .draw(
             &mut canvas,
             icon.frame_data(0).expect("frame"),
@@ -561,7 +571,7 @@ fn rust_draw_mask(blit: homm2_icon::MaskBlit<'_>, case: &Case, pixels: &mut [u8]
     let icon = Icon::from_body(1, &case.body).expect("body parses");
     let mut canvas = Canvas::new(CANVAS_W, CANVAS_H, pixels).expect("canvas");
     blit.clip(case.clip)
-        .quirks(Quirks::corrected())
+        .quirks(quirks())
         .draw(
             &mut canvas,
             icon.frame_data(0).expect("frame"),

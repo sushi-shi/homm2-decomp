@@ -459,7 +459,8 @@
           runHook preBuild
           export CARGO_HOME="$TMPDIR/cargo-home"
           cd tools/homm2-icon-rs
-          cargo test --all-targets --locked
+          HOMM2_FIX_BUGS=0 cargo test --all-targets --locked
+          HOMM2_FIX_BUGS=1 cargo test --all-targets --locked
           cargo test --doc --locked
           cargo clippy --all-targets --locked -- -D warnings
           cargo fmt --check

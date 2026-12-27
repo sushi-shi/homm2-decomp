@@ -5881,7 +5881,14 @@ void game::SetupTowns(void) {
             dwellingCount =
                 defaultDwellingRoll[Random(0, 99) / DEFAULT_DWELLING_ROLL_BUCKET_COUNT];
             castle->m_buildings |= H2EnumIndex(TOWN_BUILDING_DWELLING_1);
-            if ((castle->m_owner == -1 || !gbHumanPlayer[castle->m_owner])
+#if HOMM2_FIX_BUGS
+            const b32 neutralIsHuman = false;
+#else
+            // For a town without an owner the original reads the variable before
+            // the table: whether the last path search has finished.
+            const b32 neutralIsHuman = giFullySeeded;
+#endif
+            if (!(castle->m_owner == -1 ? neutralIsHuman : gbHumanPlayer[castle->m_owner])
                 && dwellingCount == 1 && Random(1, 10) < 4)
                 dwellingCount++;
             if (--dwellingCount != 0) {

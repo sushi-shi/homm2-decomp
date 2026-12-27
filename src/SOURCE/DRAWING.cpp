@@ -718,6 +718,19 @@ void combatManager::DrawBackground(void) {
         COMBAT_BACKGROUND_COPY_HEIGHT
     );
     UpdateGrid(true, false);
+#if !HOMM2_FIX_BUGS
+    // The original puts bare terrain over the whole screen here, also when
+    // DrawFrame draws the sprites of one rectangle only.
+    m_backgroundBuffer->CopyToCareful(
+        gpWindowManager->m_screen,
+        0,
+        0,
+        0,
+        0,
+        LOGICAL_SCREEN_WIDTH,
+        COMBAT_AREA_HEIGHT
+    );
+#endif
     m_backgroundDrawn = true;
 }
 
@@ -961,10 +974,8 @@ void combatManager::DrawFrame(
     }
 
     if (drawBackground != false) {
-        // Walking temporarily caches other armies in the background buffer.
-        // Rebuild that cache without clearing the whole working screen: this
-        // frame only redraws sprites inside its damage rectangle. Otherwise
-        // later enlarged/cursor blits expose bare background just beyond it.
+        // Walking temporarily caches other armies in the background buffer, so
+        // it may have to be drawn again.
         if (m_backgroundDrawn == false)
             DrawBackground();
 

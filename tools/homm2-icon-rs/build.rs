@@ -5,6 +5,9 @@
 //! repository root two directories above this crate. If that tree is absent,
 //! the crate remains usable on its own and the parity tests are skipped at
 //! compile time via the `cxx_parity` cfg.
+//!
+//! `HOMM2_FIX_BUGS=1` builds the decoders with the game's option of that name,
+//! and the `homm2_fix_bugs` cfg tells the tests which clipping to expect.
 
 use std::env;
 use std::path::PathBuf;
@@ -27,6 +30,12 @@ const DECODER_UNITS: &[&str] = &[
 
 fn main() {
     println!("cargo:rustc-check-cfg=cfg(cxx_parity)");
+    println!("cargo:rustc-check-cfg=cfg(homm2_fix_bugs)");
+    println!("cargo:rerun-if-env-changed=HOMM2_FIX_BUGS");
+    let fix_bugs = env::var("HOMM2_FIX_BUGS").is_ok_and(|value| value == "1");
+    if fix_bugs {
+        println!("cargo:rustc-cfg=homm2_fix_bugs");
+    }
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let source_root =
         env::var("HOMM2_SOURCE_DIR").map_or_else(|_| manifest.join("../.."), PathBuf::from);
@@ -65,8 +74,9 @@ fn main() {
                 "-fno-rtti",
                 "-D__declspec(x)=",
                 "-D__int64=long long",
-                "-I",
             ])
+            .arg(format!("-DHOMM2_FIX_BUGS={}", u8::from(fix_bugs)))
+            .arg("-I")
             .arg(source_root.join("include"))
             .arg("-c")
             .arg(source)

@@ -164,6 +164,23 @@ int main() {
             }
         }
     }
+
+    // A first word that is split at a hyphen of its own. The original stops
+    // there, because it looks for the end of the text in the line it has just
+    // written. A text that starts with a line break has the same bug later.
+    for (const char* text : {"b-cdefgh", "\nbacdefgh"}) {
+        std::vector<u8> pixels(Width * Height, Background);
+        screen.m_pixels = pixels.data();
+        textFont.DrawBoundedString(text, TextX, TextY, TextWidth, 10 * GlyphHeight,
+                                   FONT_DRAW_DEFAULT, FONT_ALIGN_LEFT);
+        const int split = text[0] == '\n' ? 1 : 0;
+        const auto below = pixels.begin() + (TextY + (split + 1) * GlyphHeight) * Width;
+        const bool rest = std::count(below, pixels.end(), White) != 0;
+        if (std::count(pixels.begin(), below, White) == 0 || rest != (HOMM2_FIX_BUGS != 0)) {
+            std::fprintf(stderr, "text after a split at a hyphen is %s\n", rest ? "drawn" : "missing");
+            return 1;
+        }
+    }
     std::printf("font damage clipping: %d cases passed\n", cases);
     return 0;
 }

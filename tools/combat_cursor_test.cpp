@@ -1,7 +1,11 @@
 #include <SOURCE/configTypes.h>
 #include <SOURCE/CombatCursor.h>
 
+#if HOMM2_FIX_BUGS
 static_assert(CONFIG_DEFAULT_COLOR_MOUSE_CURSOR);
+#else
+static_assert(!CONFIG_DEFAULT_COLOR_MOUSE_CURSOR);
+#endif
 static_assert(CombatCursorForCommand(COMBAT_MESSAGE_COMMAND_DEFAULT)
               == COMBAT_CURSOR_TARGET_INVALID);
 static_assert(CombatCursorForCommand(COMBAT_MESSAGE_COMMAND_MOVE) == COMBAT_CURSOR_MOVE);

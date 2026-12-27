@@ -201,9 +201,13 @@ bool DrawIcon(const icon* source, bitmap* destination, i32 x, i32 y, i32 index,
         if (run.kind == RunKind::Skip || run.length == 0 || row < clipTop || row >= clipBottom
             || (options.sheared && shearAt(row) == ICON_SHEAR_SKIP_ROW))
             return;
-        // Retail's mirrored decoders dropped nonliteral runs that crossed the
-        // requested clip edge, leaving gaps in partially redrawn sprites. The
-        // visible portion is clipped like every other run.
+#if !HOMM2_FIX_BUGS
+        // The original leaves out a mirrored run of one colour or of shadow
+        // that crosses the left or right edge of the clip rectangle.
+        if (options.mirrored && requestedClip && run.kind != RunKind::Literal
+            && (runLeft < clipX || runRight > static_cast<i64>(clipX) + clipW))
+            return;
+#endif
         const i64 begin = std::max(runLeft, clipLeft);
         const i64 end = std::min(runRight, clipRight);
         if (begin >= end)
