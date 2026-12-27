@@ -2,7 +2,9 @@
 
 This branch carries Project Ironfist on the cross-platform engine of Heroes of
 Might and Magic II Gold 2.1 (Buka), reimplemented on the recovered types for
-Linux, Windows and the browser. It is built from `port`; `port-ironfist` follows.
+Linux, Windows and the browser. It is the first port and stays as it was. Changes
+to the mod go to `new-world-ironfist`; this branch takes only what keeps it
+building.
 
 ## Build, run and test
 
@@ -38,9 +40,8 @@ HOMM2_DATA=DIR nix run          # the game; .#web packs and serves the page
 
 ## Branch rules
 
-- `port` and the edition sources (`source-gold-2.1-buka`, `source-pol-2.0`) stay
-  faithful to retail behaviour; `docs/retail-divergences.md` lists what must differ.
-- `source-ironfist` and `port-ironfist` fix bugs as normal code.
+- This branch fixes bugs of the original as normal code;
+  `docs/retail-divergences.md` lists them.
 - Windows builds stay fully static: `HMM2PL.exe` needs no DLL beside it.
 - Merge only changes that add no new complexity.
 - Don't commit game data or retail binaries.

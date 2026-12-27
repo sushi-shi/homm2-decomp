@@ -1,14 +1,8 @@
 # Native port
 
-The maintained branch chain is:
-
-```text
-decomp-gold-2.1-buka -> source-gold-2.1-buka -> port -> source-ironfist
-```
-
-`port` is the portable Gold 2.1 line. Matching-only changes stay on the
-decomp branches; portable platform, localization, and runtime changes belong
-here and flow onward to `source-ironfist`.
+This branch started from the native port of Gold 2.1 in August 2026. That port is
+now the branch `new-world`, and `new-world-ironfist` carries Project Ironfist on
+it. Platform, localization and runtime changes belong there.
 
 Proven retail defects and deliberately replaced subsystems are tracked in
 [Intentional retail divergences](retail-divergences.md).

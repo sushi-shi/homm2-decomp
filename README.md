@@ -1,207 +1,156 @@
-# Heroes of Might and Magic II — Project Ironfist source
+# Heroes of Might and Magic II with Project Ironfist, first port
 
-Project Ironfist as separately distributed, unofficial runtime content on top
-of the reconstructed cross-platform engine of Heroes of Might and Magic II Gold
-2.1 (Buka). Supply your own complete installation (Heroes II Gold, or the base
-game upgraded with The Price of Loyalty); game data is not bundled.
+Project Ironfist for Linux, Windows and the browser. Project Ironfist is a mod
+of Heroes II with a new faction, the Cyborgs, new creatures, artifacts and
+spells, its own campaign, and maps that run scripts in Lua. This is the first
+version of the port. It follows the mod's own structure closely and stays as it
+is. [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist) replaced it and is the one to
+play and to change.
 
-## Branches
+It is built on the port of Heroes II Gold 2.1 from the reconstructed C++ source,
+as that was in August 2026, with the source's corrections until October. Network games do not work. The mod's maps and
+scripts are taken from its own repository, at a fixed commit.
+[What was ported and how](docs/ironfist-port.md)
 
-```text
-decomp-pol-2.0 -------------------> decomp-gold-2.1-buka
-    |                                   |
-    +------------------+                +------------------------+
-    |                  |                |                        |
-    v                  v                v                        v
-source-pol-2.0     classic-pol-2.0   source-gold-2.1-buka    classic-gold-2.1-buka
-    |                                   |
-    +-----------------+-----------------+
-                      |
-                      v
-                    port --------> source-ironfist (you are here) --------> port-ironfist
-```
-
-- [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches) — Price of Loyalty 2.0 `HEROES2W.EXE` (1997), VC4.2
-- [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) — Clean source, PoL 2.0
-- [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) — Reading view, PoL 2.0
-- [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) — Gold 2.1 (Buka) game and editor, byte-identical
-- [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) — Clean source, Gold 2.1 (ru/en)
-- [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches) — Reading view, UTF-8 Russian
-- [`port`](https://github.com/sushi-shi/homm2-decomp/tree/port#branches) — Native port: Linux, Windows, browser
-- [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) — Project Ironfist on the source
-- [`port-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/port-ironfist#branches) — Project Ironfist on the port
+You need your own complete copy of Heroes II: Gold, or the game with The Price of
+Loyalty. Its folder `DATA` must have `HEROES2.AGG` and `HEROES2X.AGG`. Use a copy
+of the folder, because the mod's files go into it.
 
 ## Play on Linux
 
-You need Git, [Nix](https://nixos.org/download/) with flakes enabled, internet
-access for the first build, and a writable complete Heroes II installation:
-either Heroes II Gold, or the base game upgraded with The Price of Loyalty. The
-directory must contain `DATA/HEROES2.AGG` and `DATA/HEROES2X.AGG`.
-
-1. Clone this branch and enter it:
-
-   ```sh
-   git clone --branch source-ironfist --single-branch \
-     https://github.com/sushi-shi/homm2-decomp.git homm2-ironfist
-   cd homm2-ironfist
-   ```
-
-2. Point the game at that writable complete installation:
-
-   ```sh
-   export HOMM2_DATA=/absolute/path/to/heroes2
-   find "$HOMM2_DATA" -maxdepth 2 \( -type f -o -type l \) \
-     \( -iname HEROES2.AGG -o -iname HEROES2X.AGG \)
-   ```
-
-3. Let Nix fetch the pinned original Ironfist source, build its resource
-   payload, and install it into that game directory:
-
-   ```sh
-   nix run .#ironfist-resources -- "$HOMM2_DATA"
-   ```
-
-4. Build and run the native Linux game:
-
-   ```sh
-   nix run
-   ```
-
-Later runs only need `HOMM2_DATA=/absolute/path/to/heroes2 nix run`; rebuild the
-resources only when this branch changes its pinned Ironfist source revision.
-
-### Game data
-
-To run Ironfist you need a complete Heroes II installation: either Heroes II
-Gold, or the base game upgraded with The Price of Loyalty. It must include both
-`DATA/HEROES2.AGG` and `DATA/HEROES2X.AGG`. Build and install the Ironfist
-resources from the pinned original repository into that directory:
+With [Nix](https://nixos.org/download), in a checkout of this branch:
 
 ```sh
-nix run .#ironfist-resources -- /path/to/heroes2
+git clone --branch source-ironfist --single-branch https://github.com/sushi-shi/homm2-decomp homm2-ironfist
+cd homm2-ironfist
+export HOMM2_DATA=/path/to/heroes2-ironfist
+nix run .#ironfist-resources -- "$HOMM2_DATA"
+nix run
 ```
 
-The flake fetches only the required paths from `jkoppel/project-ironfist`, pins
-them by commit and Nix content hash, and builds an immutable resource payload in
-the local Nix store. The installer merges its `DATA/`, `MAPS/`, `CAMPAIGNS/`,
-`MUSIC/`, and `SCRIPTS/` into the game directory. Runtime Git, Wine, and the
-upstream Windows packers are not required. See
-[Building the Ironfist resources](docs/ironfist-resources.md).
+The path is your writable copy of the installed game, the folder with `DATA`.
+The second to last command puts the mod's files there. You need it again only
+when this branch takes a newer version of them.
+[How they are made](docs/ironfist-resources.md)
 
-`HOMM2_DATA` should then point to that combined game directory (paths are
-resolved case-insensitively).
+The game only reads that folder. Saved games, high scores and settings are in
+`~/.local/share/homm2/homm2`.
+
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
+
+## Play on Windows
+
+Build the program and install the mod's files on Linux or in WSL, with Nix:
 
 ```sh
-export HOMM2_DATA=/path/to/heroes2
+export HOMM2_DATA=/path/to/heroes2-ironfist
+nix run .#ironfist-resources -- "$HOMM2_DATA"
+nix build .#homm2-windows
+cp -R result/bin/. "$HOMM2_DATA/"
 ```
 
-The game detects the `western` or `buka-cyrillic` resource profile from
-`FONT.ICN`, independently of `HOMM2_LANGUAGE`. To use Russian UI with English
-primary data and a Buka resource overlay:
+Start `HMM2PL.exe` in that folder, beside `DATA`. Saved
+games and settings go to the same folder, so it must be writable.
+
+## Play in the browser
+
+On Linux or in WSL, with Nix, after the mod's files are installed:
 
 ```sh
-HOMM2_DATA=/path/to/heroes2-english \
+HOMM2_DATA=/path/to/heroes2-ironfist nix run .#web
+```
+
+Then open `http://127.0.0.1:8080/homm2.html`. The page contains your copy of the
+game's data, so keep it to yourself. Saved games stay in the browser until you
+clear its data.
+
+## Languages
+
+The game is in English and in Russian. `HOMM2_LANGUAGE=en` or
+`HOMM2_LANGUAGE=ru` chooses one. Russian needs the letters from the pictures of
+Buka's release. If your game is another release, name both:
+
+```sh
+HOMM2_DATA=/path/to/heroes2-ironfist \
 HOMM2_LOCALE_DATA=/path/to/heroes2-buka \
 HOMM2_LANGUAGE=ru nix run
 ```
 
-`HOMM2_RESOURCE_PROFILE=western|buka-cyrillic` overrides automatic detection
-for diagnostics. See [Localization architecture](docs/localization.md).
+[How the translation works](docs/localization.md)
 
-Without `HOMM2_DATA`, the engine searches these locations in order:
+## Build
 
-1. The executable directory.
-2. The current directory.
-3. `$XDG_DATA_HOME/homm2`.
-4. `$XDG_DATA_HOME/homm2/data`.
-5. `~/games/homm2`.
+| Command | Result |
+| --- | --- |
+| `nix build .#homm2-linux` | Linux: `result/bin/homm2` |
+| `nix build .#homm2-windows` | Windows: `result/bin/HMM2PL.exe` |
+| `nix build .#homm2-web` | Browser: `result/share/homm2-web`, without the game's data |
+| `nix flake check` | All three and their tests |
 
-On Linux and Web, installed game data may be read-only. Preferences, saves,
-high scores, and network exchange files are stored under the user data root.
-Windows retains the original writable game-directory behavior.
+The bugs of the original that this version corrects are corrected in every build.
 
-## Build from source
+### Build without Nix
 
-The supported builds use Nix:
-
-```sh
-nix build .#homm2-linux
-nix build .#homm2-windows
-nix build .#homm2-web
-```
-
-Without Nix:
-
-Requirements:
-
-1. CMake 3.20+, Ninja, and pkg-config.
-2. C and C++20 compilers with 32-bit support.
-3. 32-bit SDL3, libbz2, and FFmpeg libraries (`libavcodec`, `libavformat`,
-   `libavutil`, and `libswresample`).
+You need CMake 3.20 or newer, Ninja, pkg-config, Python 3.10 or newer, the GNU
+gettext tools and C and C++20 compilers that can build 32-bit x86 programs.
+SDL3, libbz2 and FFmpeg (`libavcodec`, `libavformat`, `libavutil`,
+`libswresample`) have to be there as 32-bit libraries. `nix develop` opens a
+shell that has all of this.
 
 ```sh
 cmake -S . -B build -G Ninja
 cmake --build build
-HOMM2_DATA=/path/to/heroes2 ./build/homm2
+ctest --test-dir build
+HOMM2_DATA=/path/to/heroes2-ironfist build/homm2
 ```
 
-## Browser
+The tests need no game data.
 
-```sh
-HOMM2_DATA=/path/to/heroes2 nix run .#web
-```
+### Visual Studio
 
-The path must contain the retail data and the installed Ironfist resource pack.
-The launcher packages the installed data (including custom campaigns), serves
-the bundle on port 8080 (`HOMM2_WEB_PORT`), and caches it under
-`~/.cache/homm2-web` (`HOMM2_WEB_OUTPUT`). The first build also cross-compiles
-SDL3 and a minimal FFmpeg.
+Open [vs/Heroes2.sln](vs/Heroes2.sln) in Visual Studio 2022 or newer with
+**Desktop development with C++**. The solution runs the Windows build in WSL 2,
+so install Nix with flakes in your default x86-64 distribution and check that
+`bash -lc "nix --version"` works there. Clone with LF line endings
+(`git -c core.autocrlf=false clone ...`). Set `HOMM2_DATA` before you start
+Visual Studio, and it runs the game with Ctrl+F5. The program is
+`build/vs/<configuration>/game/homm2.exe`.
 
-## Visual Studio
+## Reading the source
 
-Open [vs/Heroes2.sln](vs/Heroes2.sln) in Visual Studio 2022 or newer
-with **Desktop development with C++** installed. The Makefile projects run
-the Windows build in the default x86-64 WSL 2 distribution. Install Nix
-with flakes enabled there and check that `bash -lc "nix --version"` works.
-Keep LF line endings when cloning on Windows (`git -c core.autocrlf=false clone ...`).
+| Folder | Contents |
+| --- | --- |
+| [src/IRONFIST](src/IRONFIST) | The mod: scripts, saved games in XML, campaigns |
+| [src/SOURCE](src/SOURCE) | The game: adventure map, towns, combat, computer players, campaigns |
+| [src/BASE](src/BASE) | The library under it: windows, sprites, fonts, archives, sound, mouse and keyboard |
+| [src/PLATFORM](src/PLATFORM) | Window, sound, movies and files, with [SDL3](src/PLATFORM/SDL3) |
+| [include](include) | Headers |
+| [locales](locales) | The text: [English](locales/messages.def) and [Russian](locales/ru.po) |
+| [vendor](vendor) | Lua and tinyxml2 |
+| [scripts](scripts), [tools](tools) | How the mod's files are made, and the tests |
 
-Select **Release** or **Debug** and build the game (Win32). The MinGW
-build writes `build/vs/<configuration>/game/homm2.exe` and its adjacent `lang/`.
-Set `HOMM2_DATA` to your installed game folder before starting Visual
-Studio, then use **Start Without Debugging** (Ctrl+F5). Debug builds use
-MinGW debug information. Edit `src/` and `include/`, which the projects
-list automatically.
+- [What was ported and how](docs/ironfist-port.md)
+- [How close it is to the original mod](docs/ironfist-equivalence.md)
+- [How the port works](docs/porting.md)
+- [What differs from the original game](docs/retail-divergences.md)
 
-## Windows (native)
+## Contributing
 
-First run the source resource installer against the writable retail game
-directory. The Windows package is statically linked and does not require the
-retail Audiere, Miles, Smacker, or Wing DLLs; copy `HMM2PL.exe` there and run
-it. For Wine:
+Send changes to the mod to `new-world-ironfist`, not here. This branch takes only
+what keeps it building.
 
-```sh
-nix build .#homm2-windows
-cp result/bin/HMM2PL.exe /path/to/heroes2/
-cd /path/to/heroes2
-wine HMM2PL.exe
-```
-
-The SDL3 port does not need retail registry keys, CD-drive mappings, or a
-special Wine prefix.
-
-## Edition changes
-
-- [Building the Ironfist resources](docs/ironfist-resources.md)
-- [Ironfist on the port](docs/ironfist-port.md) and its
-  [equivalence record](docs/ironfist-equivalence.md)
-- [Localization architecture](docs/localization.md), the
-  [port guide](docs/porting.md) and
-  [intentional retail divergences](docs/retail-divergences.md)
+| Branch | What to send there |
+| --- | --- |
+| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist) | Changes to the mod |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | Changes to the port and to the game without the mod |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements and optional bug fixes of the game |
+| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka) | Mistakes in the reconstruction, its names and its texts |
 
 ## License
 
-The only Project Ironfist copyright notice located for this branch is reproduced
+The only copyright notice of Project Ironfist that was found for this branch is
 in [LICENSE](LICENSE): `(c) 2016 Ironfist, all rights reserved.`
 
-Project references: [ironfi.st](http://ironfi.st/) and
+The project itself: [ironfi.st](http://ironfi.st/) and
 [jkoppel/project-ironfist](https://github.com/jkoppel/project-ironfist).
