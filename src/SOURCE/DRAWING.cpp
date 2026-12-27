@@ -721,6 +721,9 @@ void combatManager::DrawBackground(void) {
         COMBAT_BACKGROUND_COPY_HEIGHT
     );
     UpdateGrid(true, false);
+#if !HOMM2_FIX_BUGS
+    // The original puts bare terrain over the whole screen here, also when
+    // DrawFrame draws the sprites of one rectangle only.
     m_backgroundBuffer->CopyToCareful(
         gpWindowManager->m_screen,
         0,
@@ -730,6 +733,7 @@ void combatManager::DrawBackground(void) {
         LOGICAL_SCREEN_WIDTH,
         COMBAT_AREA_HEIGHT
     );
+#endif
     m_backgroundDrawn = true;
 }
 
@@ -977,6 +981,10 @@ void combatManager::DrawFrame(
     }
 
     if (drawBackground != false) {
+#if HOMM2_FIX_BUGS
+        if (m_backgroundDrawn == false)
+            DrawBackground();
+#endif
         if (m_backgroundDrawn != false) {
             if (computeExtent != false || redrawExtent != false || gbLimitToExtent != false) {
                 m_backgroundBuffer->CopyTo(

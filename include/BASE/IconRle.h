@@ -20,6 +20,16 @@ typedef enum IconRleCommandConstant {
     ((left) >= (clipX) && (left) + (width) <= (clipX) + (clipW) \
      && (top) >= (clipY) && (top) + (height) <= (clipY) + (clipH))
 
+// Whether a mirrored sprite draws a solid, shadow or mask run in a clipped row.
+inline bool MirroredRunDrawn(i32 left, i32 right, i32 clipLeft, i32 clipRight) {
+#if HOMM2_FIX_BUGS
+    return left <= clipRight && right >= clipLeft;
+#else
+    // The original leaves out a run that crosses an edge of the clip rectangle.
+    return left >= clipLeft && right <= clipRight;
+#endif
+}
+
 inline u8 ReadIconRleByte(u8*& cursor) {
     cursor++;
     return cursor[-1];

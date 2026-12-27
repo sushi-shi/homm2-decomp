@@ -116,6 +116,21 @@ IconDrawResult icon::CombatClipDrawToBuffer(
             || limits->top > giMaxExtentY || limits->bottom < giMinExtentY))
         return ICON_DRAW_SKIPPED;
 
+    i32 clipX = 0;
+    i32 clipY = 0;
+    i32 clipW = LOGICAL_SCREEN_WIDTH;
+    i32 clipH = DRAW_COMBAT_HEIGHT;
+#if HOMM2_FIX_BUGS
+    // DrawFrame restores only this rectangle. The original draws distorted and
+    // recoloured sprites past it, so their shadows pile up there.
+    if (gbLimitToExtent != false) {
+        clipX = giMinExtentX;
+        clipY = giMinExtentY;
+        clipW = giMaxExtentX - giMinExtentX + 1;
+        clipH = giMaxExtentY - giMinExtentY + 1;
+    }
+#endif
+
     if (shear != NULL) {
         if (orientation == ICON_DRAW_NORMAL)
             IconToBitmapYModify(
@@ -125,10 +140,10 @@ IconDrawResult icon::CombatClipDrawToBuffer(
                 y,
                 frame,
                 ICON_DRAW_CLIP,
-                0,
-                0,
-                LOGICAL_SCREEN_WIDTH,
-                DRAW_COMBAT_HEIGHT,
+                clipX,
+                clipY,
+                clipW,
+                clipH,
                 outlineColor,
                 shear
             );
@@ -140,10 +155,10 @@ IconDrawResult icon::CombatClipDrawToBuffer(
                 y,
                 frame,
                 ICON_DRAW_CLIP,
-                0,
-                0,
-                LOGICAL_SCREEN_WIDTH,
-                DRAW_COMBAT_HEIGHT,
+                clipX,
+                clipY,
+                clipW,
+                clipH,
                 outlineColor,
                 shear
             );
@@ -156,10 +171,10 @@ IconDrawResult icon::CombatClipDrawToBuffer(
                 y,
                 frame,
                 ICON_DRAW_CLIP,
-                0,
-                0,
-                LOGICAL_SCREEN_WIDTH,
-                DRAW_COMBAT_HEIGHT,
+                clipX,
+                clipY,
+                clipW,
+                clipH,
                 outlineColor,
                 colorTable,
                 H2EnumIndex(COLOR_TABLE_DRAW_SHADOWS)
@@ -172,10 +187,10 @@ IconDrawResult icon::CombatClipDrawToBuffer(
                 y,
                 frame,
                 ICON_DRAW_CLIP,
-                0,
-                0,
-                LOGICAL_SCREEN_WIDTH,
-                DRAW_COMBAT_HEIGHT,
+                clipX,
+                clipY,
+                clipW,
+                clipH,
                 outlineColor,
                 colorTable
             );

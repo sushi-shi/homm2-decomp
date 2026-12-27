@@ -73,7 +73,7 @@ void FlipIconToBitmapYModify(
                 s_src++;
             fill_run:
                 if (shear[s_y] != ICON_SHEAR_SKIP_ROW && s_y >= clipY && s_y <= s_clipB
-                    && s_x - s_run + 1 >= clipX && s_x <= s_clipR) {
+                    && MirroredRunDrawn(s_x - s_run + 1, s_x, clipX, s_clipR)) {
                     if (s_x <= s_clipR) {
                         if (s_x - s_run + 1 >= clipX)
                             memset(s_row + s_x - s_run + 1, s_color, s_run);
@@ -107,7 +107,7 @@ void FlipIconToBitmapYModify(
                         reinterpret_cast<u8*>(uDimPal)
                         + (s_run & ICON_RLE_DIM_LEVEL_MASK) * ICON_RLE_DIM_PALETTE_LEVEL_STRIDE;
                     if (shear[s_y] != ICON_SHEAR_SKIP_ROW && s_y >= clipY && s_y <= s_clipB
-                        && s_x - s_dimLen + 1 >= clipX && s_x <= s_clipR) {
+                        && MirroredRunDrawn(s_x - s_dimLen + 1, s_x, clipX, s_clipR)) {
                         if (s_x <= s_clipR) {
                             if (s_x - s_dimLen + 1 >= clipX) {
 
@@ -120,7 +120,7 @@ void FlipIconToBitmapYModify(
                         } else {
                             if (s_x - s_dimLen + 1 >= clipX) {
                                 s_dimLen = s_clipR - (s_x - s_dimLen);
-                                s_dst = s_row + s_x - s_dimLen + 1;
+                                s_dst = s_row + s_clipR - s_dimLen + 1;
                             } else {
                                 s_dimLen = clipW;
                                 s_dst = s_row + clipX;

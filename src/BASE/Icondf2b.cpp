@@ -70,8 +70,7 @@ void FlipDimIconToBitmap(
                     *s_dst = uDimPal[0][dimLevel][*s_dst];
                     s_dst++;
                 }
-            } else if (s_y >= clipY && s_y <= s_clipB && s_x - s_run + 1 >= clipX
-                       && s_x <= s_clipR) {
+            } else if (s_y >= clipY && s_y <= s_clipB && MirroredRunDrawn(s_x - s_run + 1, s_x, clipX, s_clipR)) {
                 if (s_x <= s_clipR) {
                     if (s_x - s_run + 1 >= clipX) {
                         s_spanCount = s_run;
@@ -82,7 +81,7 @@ void FlipDimIconToBitmap(
                     }
                 } else {
                     if (s_x - s_run + 1 >= clipX) {
-                        s_spanCount = s_clipR - (s_x - s_run) + 1;
+                        s_spanCount = s_clipR - (s_x - s_run);
                         s_dst = s_row + s_x - s_run + 1;
                     } else {
                         s_spanCount = clipW;

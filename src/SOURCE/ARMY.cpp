@@ -527,6 +527,14 @@ void army::DrawToBuffer(i32 x, i32 y, b32 quantityOverlayOnly) {
         }
         if (drawn != ICON_DRAW_SKIPPED) {
             sprintf(countText, "%d", m_displayQuantityOverride != -1 ? m_displayQuantityOverride : m_quantity);
+            const SLimitData* textClip = NULL;
+#if HOMM2_FIX_BUGS
+            // The bar under the digits is clipped to the redrawn rectangle; the
+            // original draws the digits past it, over the creature in front.
+            const SLimitData extent = {giMinExtentX, giMaxExtentX, giMinExtentY, giMaxExtentY};
+            if (gbLimitToExtent != false)
+                textClip = &extent;
+#endif
             smallFont->DrawBoundedString(
                 countText,
                 quantX,
@@ -534,7 +542,8 @@ void army::DrawToBuffer(i32 x, i32 y, b32 quantityOverlayOnly) {
                 QUANTITY_TEXT_WIDTH,
                 QUANTITY_TEXT_HEIGHT,
                 FONT_DRAW_DEFAULT,
-                FONT_ALIGN_CENTER
+                FONT_ALIGN_CENTER,
+                textClip
             );
         }
     }
@@ -1498,8 +1507,13 @@ void army::DoAttack(b32 retaliation) {
             gText,
             localization::Tr("combat.genie.half_army.buka"),
             CREATURE_DISPLAY_NAME(m_monsterType, m_quantity),
+#if HOMM2_FIX_BUGS
+            m_quantity <= 1 ? localization::Tr("combat.fragment.destroy_singular")
+                            : localization::Tr("combat.fragment.destroy_plural")
+#else
             m_quantity <= 1 ? localization::Tr("combat.fragment.destroy_plural")
                             : localization::Tr("combat.fragment.destroy_singular")
+#endif
         );
         gText[0] = CyrillicToUpper(gText[0]);
     } else {

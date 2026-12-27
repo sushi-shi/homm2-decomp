@@ -1905,7 +1905,11 @@ void combatManager::DrawBolt(SBolt* bolt, i32 stepCount) {
                         case BOLT_COLOR_RED_TABLE:
                             (gpWindowManager->m_screen->m_pixels
                              + drawY * LOGICAL_SCREEN_WIDTH)[drawX] =
+#if HOMM2_FIX_BUGS
+                                gColorTableRed[static_cast<u8>(
+#else
                                 gColorTableRed[static_cast<i8>(
+#endif
                                     (gpWindowManager->m_screen->m_pixels
                                      + drawY * LOGICAL_SCREEN_WIDTH)[drawX]
                                 )];
@@ -3198,6 +3202,12 @@ void combatManager::DoBlast(i32 targetHex, SpellType spell) {
         currentX = currentX + stepX;
         currentY = currentY + stepY;
         frame = (segment * BLAST_FRAME_COUNT - 1) / segmentCount;
+#if HOMM2_FIX_BUGS
+        // A target one step away gives frame -1, which the original reads from
+        // the memory before the picture.
+        if (frame < 0)
+            frame = 0;
+#endif
         blastIcon->CombatClipDrawToBuffer(
             static_cast<i32>(currentX),
             static_cast<i32>(currentY),
