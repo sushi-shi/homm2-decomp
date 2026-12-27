@@ -227,6 +227,10 @@ msgctxt "campaign.bonus.artifact.mage_ring"
 msgid "Mage's Ring"
 msgstr "Кольцо мага"
 
+msgctxt "campaign.bonus.artifact.major_scroll"
+msgid "Major Scroll"
+msgstr "Большой свиток"
+
 msgctxt "campaign.bonus.artifact.minor_scroll"
 msgid "Minor Scroll"
 msgstr "Малый свиток"

@@ -729,8 +729,14 @@ MessageDispatchResult CampaignHandler(struct tag_message& message) {
                                         OppositeCampaignSide(gpGame->m_campaignType);
 
 
-                                    gpGame->m_campaignMapEnabled[gpGame->m_campaignScenario]
-                                                                [H2EnumIndex(gpGame->m_campaignType)] = 1;
+#if HOMM2_FIX_BUGS
+                                    gpGame->m_campaignMapEnabled[H2EnumIndex(gpGame->m_campaignType)]
+                                                                [gpGame->m_campaignScenario] = 1;
+#else
+                                    // The original swaps the two indices. That reaches the
+                                    // unused bytes after the campaign's state.
+                                    gpGame->_pad_0xd2[H2EnumIndex(gpGame->m_campaignType)] = 1;
+#endif
                                     gpGame->m_campaignDaysBeforeScenario[H2EnumIndex(gpGame->m_campaignType)]
                                                                    [gpGame->m_campaignScenario] =
                                         gpGame->m_campaignTotalDays;

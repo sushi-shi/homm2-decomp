@@ -656,7 +656,11 @@ void ExpCampaign::UpdateInfo(b32 redraw) {
                     case ARTIFACT_MAJOR_SCROLL:
                         strcpy(
                             gText,
+#if HOMM2_FIX_BUGS
+                            localization::Tr("campaign.bonus.artifact.major_scroll")
+#else
                             localization::Tr("campaign.bonus.artifact.minor_scroll")
+#endif
                         );
                         break;
                     case ARTIFACT_FOREMOST_SCROLL:
