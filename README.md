@@ -14,6 +14,44 @@ You need your own complete copy of Heroes II: Gold, or the game with The Price o
 Loyalty. Its folder `DATA` must have `HEROES2.AGG` and `HEROES2X.AGG`. Use a copy
 of the folder, because the mod's files go into it.
 
+## Branches
+
+```text
+decomp-pol-2.0 - - - - - - - - - -> decomp-gold-2.1-buka
+    |                                   |
+    | export                            | export
+    v                                   v
+source-pol-2.0                      source-gold-2.1-buka -------+
+    |                                   |                       |
+    | export                            | merge                 | export
+    v                                   v                       v
+classic-pol-2.0                     engine-gold-2.1-buka    classic-gold-2.1-buka
+                                        |
+                                        | merge
+                                        v
+source-ironfist <-- - - - - - - - - new-world --- merge --> new-world-ironfist (you are here)
+```
+
+An **export** generates the whole branch from the one above it, so nobody edits
+it by hand. A **merge** brings the new commits over. A dashed arrow shows where a
+branch began; nothing is carried along it any more.
+
+| Branch | Contents |
+| --- | --- |
+| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka) | The reconstruction of Gold 2.1, the version that Buka published in 2003, with its evidence and tools. The game and the scenario editor are identical to the originals. |
+| [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka) | The same source without the tools, in Russian and in English. It is the repository's default branch. |
+| [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka) | That source with plain integer enums and its text written out in Russian |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | Large refactors and the port to Linux, Windows and the browser |
+| `new-world-ironfist` | The mod Project Ironfist on that port |
+| [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist) | The first port of Project Ironfist, kept as it was. `new-world-ironfist` took its place. |
+| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0) | The reconstruction of The Price of Loyalty 2.0 from 1997. The work on Gold 2.1 began with it. |
+| [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0) | The same source without the tools |
+| [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0) | That source with plain integer enums |
+
+A change starts on the branch that owns it and follows the solid arrows from there.
+[How changes move between branches](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md)
+
 ## Play on Linux
 
 With [Nix](https://nixos.org/download), in a checkout of this branch:
