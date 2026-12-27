@@ -9,14 +9,16 @@
 #              HOMM2_DATA, or on the folders the game searches by itself.
 #   locale     the language the game starts in (en, or a locales/<LANG>.po);
 #              null follows the desktop's locale, as the program does.
+#   fixBugs    fix bugs of the original game (docs/optional-fixes.md).
 #   stateName  the per-user folder below $XDG_DATA_HOME/homm2 that holds the
 #              saved games, high scores and preferences. "homm2" is the
 #              program's own, so the launcher and the bare program share it.
 #
-# `edition` (from the flake) names the programs: another build, such as
+# `programs` gives the native program for a value of fixBugs. `edition` (from
+# the flake) names the programs: another build, such as
 # Project Ironfist, is another launcher and its own `stateName`.
 { pkgs, programs, importer, languages, edition }:
-{ game ? null, locale ? null, stateName ? edition.stateName }:
+{ game ? null, locale ? null, fixBugs ? false, stateName ? edition.stateName }:
 assert pkgs.lib.assertMsg (locale == null || builtins.elem locale languages)
   "homm2: locale must be null or one of ${builtins.concatStringsSep ", " languages}";
 let
@@ -46,7 +48,7 @@ let
     inherit name;
     runtimeInputs = [ pkgs.coreutils ];
     text = ''
-      program=${programs}/bin/homm2
+      program=${programs fixBugs}/bin/homm2
       title=${lib.escapeShellArg title}
       store_data=${if game == null then "" else data}
       state_name=${lib.escapeShellArg stateName}
@@ -71,7 +73,7 @@ pkgs.symlinkJoin {
       cp -r ${data}/share/icons "$out/share/icons"
     fi
   '';
-  passthru = { inherit data programs; };
+  passthru = { inherit data; programs = programs fixBugs; };
   meta = {
     description = if game == null
       then "${title} (native port); set HOMM2_DATA to your installed game"

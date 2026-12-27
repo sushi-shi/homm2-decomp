@@ -12,8 +12,8 @@ destination surface, including `ICON_DRAW_NO_CLIP` calls. Geometry uses widened
 arithmetic and invisible rows never form pixel pointers. Shear reads use a
 span; the combat adapter supplies its actual 480-row allocation contract.
 
-Mirrored runs that cross a clip edge are clipped like unmirrored runs (see
-"Mirrored sprite clipping" in the divergence ledger); the previous-row shear
+Mirrored solid and shadow runs that cross a clip edge are left out as in the
+original, or clipped with [`HOMM2_FIX_BUGS`](optional-fixes.md); the previous-row shear
 quirk remains intentional.
 Scaled drawing keeps the retail sample positions, rejects invalid scales and
 clips its writes. The native `image_decode` CTest exercises the production

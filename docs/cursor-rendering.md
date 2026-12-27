@@ -2,9 +2,11 @@
 
 Cursor meaning has one shared path: adventure/combat/spell code selects the
 role and frame through `mouseManager::SetPointer`. Neither rendering adapter
-decides which action the pointer represents. A role change invalidates the
-selected image even when its frame number stays the same. Switching color mode
-preserves that role and frame.
+decides which action the pointer represents. In color mode a role change
+invalidates the selected image even when its frame number stays the same. In
+monochrome mode the original keeps the old image then, and
+[`HOMM2_FIX_BUGS`](optional-fixes.md) corrects that. Switching color mode
+preserves the role and frame.
 
 The artwork and presentation differ:
 

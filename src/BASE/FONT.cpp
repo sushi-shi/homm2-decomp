@@ -343,7 +343,17 @@ void font::DrawBoundedString(
             yPosition = (height - totalH) / CENTER_DIVISOR;
     }
     m_highlight = false;
+#if !HOMM2_FIX_BUGS
+    memcpy(line.data(), text, static_cast<std::size_t>(length));
+#endif
     while (position < length && text[position] != 0 && (yPosition + m_height <= height || yPosition == 0)) {
+#if !HOMM2_FIX_BUGS
+        // The original looks for the end of the text in the line it has just
+        // written, and that line can end exactly here: at a hyphen of the
+        // text's first word, or one line later if the text starts a new line.
+        if (position > 0 && line[position] == 0 && (text[position - 1] == '-' || text[0] == '\n'))
+            break;
+#endif
         if (yPosition + m_height * WRAP_HEIGHT_LINE_COUNT > height)
             ExtractLine(text, line.data(), &position, width, &lineWidth, 1);
         else

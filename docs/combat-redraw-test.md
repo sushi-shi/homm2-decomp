@@ -5,9 +5,14 @@ It is excluded from the default build and asset-free CTest suite. It links the
 production game renderer and loads the original snow battlefield, peasant,
 pikeman, quantity-bar, and font resources.
 
-From a configured native build (inside `nix develop` when using Nix):
+It checks the battle drawing with
+[the bug fixes](optional-fixes.md). Without them the original leaves bare ground
+outside the redrawn rectangle, and the comparison below fails.
+
+From a native build (inside `nix develop` when using Nix):
 
 ```sh
+cmake -S . -B build -G Ninja -DHOMM2_FIX_BUGS=ON
 cmake --build build --target homm2_combat_redraw_test
 env SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software \
   HOMM2_DATA=/path/to/game/data \

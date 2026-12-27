@@ -149,6 +149,14 @@ int main() {
     mouseManager mouse;
     mouse.Open(0);
     mouse.SetPointer("advmco.icn", 0, MOUSE_AUTO_CURSOR_TYPE);
+#if !HOMM2_FIX_BUGS
+    // The original keeps the picture when another role has the same frame, and
+    // it starts with frame 0 of no role.
+    Expect(names.empty() && video.selected == 0 && mouse.m_cursorType == MOUSE_CURSOR_ADVENTURE,
+           "first role changes no shape");
+    mouse.m_cursorFrame = -1;
+    mouse.SetPointer(0);
+#endif
     Expect(names.back() == "ADVMBW01.BMP" && video.selected == 1, "adventure cursor loads");
     Expect(video.cursor.hotspot.x == 2 && video.cursor.hotspot.y == 3, "adventure hotspot");
     Expect(video.cursor.data[0] == 0x40 && video.cursor.mask[0] == 0xc0, "correct white/black shape");
@@ -159,6 +167,7 @@ int main() {
     mouse.SetPointer(0);
     Expect(video.selected == 3, "identical selection is stable");
     mouse.ReallyHidePointer();
+#if HOMM2_FIX_BUGS
     mouse.SetPointer("cmseco.icn", 0, MOUSE_AUTO_CURSOR_TYPE);
     Expect(names.back() == "CMSEBW01.BMP" && video.selected == 4, "same frame/new role changes shape");
     Expect(!video.visible, "hidden cursor stays hidden on shape change");
@@ -170,6 +179,22 @@ int main() {
     Expect(mouse.m_cursorFrame == 0 && mouse.m_cursorType == MOUSE_CURSOR_COMBAT,
            "keep frame across explicit role change");
     Expect(video.selected == 6, "role change selects cached shape");
+#else
+    mouse.SetPointer("cmseco.icn", 0, MOUSE_AUTO_CURSOR_TYPE);
+    Expect(reads == 2 && video.selected == 3, "same frame/new role keeps the old shape");
+    Expect(mouse.m_cursorFrame == 0 && mouse.m_cursorType == MOUSE_CURSOR_COMBAT, "role changes");
+    Expect(!video.visible, "hidden cursor stays hidden on role change");
+    mouse.SetPointer(4);
+    Expect(names.back() == "CMSEBW05.BMP" && video.selected == 4, "another frame shows the new role");
+    Expect(video.cursor.hotspot.x == 10 && video.cursor.hotspot.y == 12, "combat hotspot");
+    mouse.SetPointer("spelco.icn", 0, MOUSE_AUTO_CURSOR_TYPE);
+    Expect(names.back() == "SPELBW00.BMP" && video.selected == 5, "spell numbering starts at zero");
+    Expect(video.cursor.hotspot.x == 15 && video.cursor.hotspot.y == 15, "monochrome spell hotspot");
+    mouse.SetPointer("", MOUSE_KEEP_CURRENT_FRAME, MOUSE_CURSOR_COMBAT);
+    Expect(mouse.m_cursorFrame == 0 && mouse.m_cursorType == MOUSE_CURSOR_COMBAT,
+           "keep frame across explicit role change");
+    Expect(video.selected == 5, "explicit role change keeps the old shape");
+#endif
     mouse.ReallyShowPointer();
     Expect(video.visible, "explicit show");
 

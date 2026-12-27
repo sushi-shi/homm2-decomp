@@ -12,7 +12,7 @@ cmake --preset linux            # presets: linux, wasm (emcmake, in .#web)
 cmake --build --preset linux
 HOMM2_DATA=DIR build/linux/homm2
 ctest --test-dir build/linux    # synthetic fixtures, no game data
-nix flake check                 # native, sanitized, windows, windows-tests, web, ...
+nix flake check                 # native, sanitized (both also -fixed), windows, web, ...
 nix run .#ironfist-resources -- DIR   # install Ironfist's resources into the game
 HOMM2_DATA=DIR nix run          # heroes2-ironfist; .#web packs and serves the page
 ```
@@ -38,9 +38,10 @@ HOMM2_DATA=DIR nix run          # heroes2-ironfist; .#web packs and serves the p
 
 ## Branch rules
 
-- This branch fixes bugs as normal code. `new-world` and the branches before it
-  stay faithful to retail behaviour; `docs/retail-divergences.md` lists what must
-  differ.
+- Ironfist's own changes and fixes are normal code. A bug of Heroes II itself
+  stays in the default build: its fix goes inside `#if HOMM2_FIX_BUGS`, in most
+  cases on a branch further up, and into `docs/optional-fixes.md`. What the port
+  cannot run without is in `docs/retail-divergences.md`. Test both settings.
 - A change that is not about Ironfist belongs further up: on `new-world` for the
   platforms and large refactors, on `engine-gold-2.1-buka` for small C++
   improvements, on `decomp-gold-2.1-buka` for the reconstruction and its texts.

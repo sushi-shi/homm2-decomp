@@ -3754,7 +3754,11 @@ void advManager::EventSound(
         case MAP_OBJECT_WAGON:
         case MAP_OBJECT_LEAN_TO:
             musicTrack = pickupSound;
+#if HOMM2_FIX_BUGS
             break;
+#else
+            [[fallthrough]];
+#endif
         case MAP_OBJECT_ARCHER_HOUSE:
         case MAP_OBJECT_GOBLIN_HUT:
         case MAP_OBJECT_DWARF_COTTAGE:

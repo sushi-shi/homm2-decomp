@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <H2/Ints.h>
 #include <stdio.h>
 #include <string.h>
@@ -140,7 +141,12 @@ void RemoteMain(RemoteGameMode gameMode) {
     for (player = 0; player < REMOTE_QUEUE_CAPACITY; player++)
         rcvBuf[player] = NULL;
     LogStr("RM 5");
+#if HOMM2_FIX_BUGS
     memset(iLastIds, 0, sizeof(iLastIds));
+#else
+    // The original takes the number of entries for a number of bytes.
+    std::fill_n(reinterpret_cast<u8*>(iLastIds), +REMOTE_RECENT_ID_COUNT, u8{0});
+#endif
     GameMode = gameMode;
     LogStr("RM 6");
     memset(gsNetPlayerInfo, 0, sizeof(gsNetPlayerInfo));

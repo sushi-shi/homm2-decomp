@@ -132,12 +132,17 @@ IconDrawResult icon::CombatClipDrawToBuffer(
             || limits->top > giMaxExtentY || limits->bottom < giMinExtentY))
         return ICON_DRAW_SKIPPED;
 
-    // DrawFrame restores only this rectangle. Every variant must stay inside
-    // it, or shadows outside the restored area are applied again each frame.
-    const i32 clipX = gbLimitToExtent != false ? giMinExtentX : 0;
-    const i32 clipY = gbLimitToExtent != false ? giMinExtentY : 0;
-    const i32 clipW = gbLimitToExtent != false ? giMaxExtentX - giMinExtentX + 1 : LOGICAL_SCREEN_WIDTH;
-    const i32 clipH = gbLimitToExtent != false ? giMaxExtentY - giMinExtentY + 1 : DRAW_COMBAT_HEIGHT;
+    // DrawFrame restores only this rectangle. The original draws distorted and
+    // recoloured sprites past it, so their shadows pile up there.
+#if HOMM2_FIX_BUGS
+    const bool limited = gbLimitToExtent != false;
+#else
+    const bool limited = gbLimitToExtent != false && shear == NULL && colorTable == NULL;
+#endif
+    const i32 clipX = limited ? giMinExtentX : 0;
+    const i32 clipY = limited ? giMinExtentY : 0;
+    const i32 clipW = limited ? giMaxExtentX - giMinExtentX + 1 : LOGICAL_SCREEN_WIDTH;
+    const i32 clipH = limited ? giMaxExtentY - giMinExtentY + 1 : DRAW_COMBAT_HEIGHT;
 
     if (shear != NULL) {
         if (orientation == ICON_DRAW_NORMAL)

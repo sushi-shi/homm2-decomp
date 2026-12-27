@@ -102,12 +102,12 @@ ColorBlit::new().mirrored(true).quirks(Quirks::retail())
 makes mirrored solid, shadow and mask runs that straddle a clip edge vanish
 entirely instead of clamping, matching the shipped game.
 
-The portable C++ renderer on `new-world` corrects this clipping defect. Its parity
-tests use `Quirks::corrected()`; the opt-in retail quirk remains available for
-comparison with the original executable. The native `combat_sprite` test also
-checks that repeated partial battle redraws match a full render, including
-recoloured and row-distorted sprites whose shadows must stay inside the restored
-rectangle.
+The C++ renderer on `new-world` keeps this defect unless it is built with
+[`HOMM2_FIX_BUGS`](../../docs/optional-fixes.md). Its parity tests use
+`Quirks::retail()`, and `Quirks::corrected()` with `HOMM2_FIX_BUGS=1`. The
+native `combat_sprite` test redraws parts of a battle again and again, also with
+recoloured and row-distorted sprites. With the fixes the result has to match a
+full render, and without them it has to have the original's gaps and shadows.
 
 ## Validated against shipped assets
 

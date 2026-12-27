@@ -1587,12 +1587,26 @@ firstWeekDone:
                                 const i32 defenderId = threatTownPointer->m_occupyingHeroId;
                                 hero* defender = defenderId >= 0 && defenderId < GAME_HERO_COUNT
                                     ? GetHeroSlot(defenderId) : nullptr;
+#if HOMM2_FIX_BUGS
+                                armyGroup* defenderArmy =
+                                    defender ? &defender->m_army : &threatTownPointer->m_army;
+                                armyGroup* garrison = defender ? &threatTownPointer->m_army : nullptr;
+#else
+                                // Without a hero the original takes the memory before the
+                                // first hero for the defender. On a map with fewer than 71
+                                // towns there is no army in it, so the garrison counts
+                                // without the walls and towers.
+                                armyGroup nobody;
+                                CLEAR_ARMY_GROUP(nobody);
+                                armyGroup* defenderArmy = defender ? &defender->m_army : &nobody;
+                                armyGroup* garrison = &threatTownPointer->m_army;
+#endif
                                 ProbableOutcomeOfBattle(
                                     &threatHeroPointer->m_army,
                                     threatHeroPointer,
-                                    defender ? &defender->m_army : &threatTownPointer->m_army,
+                                    defenderArmy,
                                     defender,
-                                    defender ? &threatTownPointer->m_army : nullptr,
+                                    garrison,
                                     1,
                                     threatTownPointer->m_id,
                                     threatTownPointer->m_owner,
@@ -3593,8 +3607,11 @@ i32 philAI::FightValueOfStack(
                     countMod = -0.1f;
                 else if (group->m_creatureCounts[slot] > 2)
                     countMod = -0.3f;
+#if HOMM2_FIX_BUGS
+                // The original tests for more than two again and never gets here.
                 else if (group->m_creatureCounts[slot] > 1)
                     countMod = -0.4f;
+#endif
                 else
                     countMod = -0.58f;
 

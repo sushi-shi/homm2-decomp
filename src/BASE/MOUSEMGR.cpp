@@ -227,9 +227,11 @@ void mouseManager::SetPointer(const char* name, i32 frame, MouseCursorType curso
             m_cursorFrame = MOUSE_INVALID_CURSOR_FRAME;
             m_cursorReady = wasCursorReady;
         }
-        // Adventure/combat/spell can share a frame number but not an image.
+#if HOMM2_FIX_BUGS
+        // Two kinds of cursor can share a frame number but not a picture.
         if (typeChanged)
             m_cursorFrame = MOUSE_INVALID_CURSOR_FRAME;
+#endif
         SetPointer(frame);
         gpResourceManager->RestorePosition();
         gbPutzingWithMouseCtr--;

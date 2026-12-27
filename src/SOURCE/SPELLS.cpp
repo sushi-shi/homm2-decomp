@@ -3997,7 +3997,9 @@ void combatManager::DoBlast(i32 targetHex, SpellType spell) {
         gbSaveBiggestExtent = true;
         currentX = currentX + stepX;
         currentY = currentY + stepY;
-        frame = (segment * BLAST_FRAME_COUNT - 1) / segmentCount;
+        // A target one step away gives frame -1. The original reads that one
+        // from the memory before the picture; here it is the first picture.
+        frame = std::max((segment * BLAST_FRAME_COUNT - 1) / segmentCount, 0);
         blastIcon->CombatClipDrawToBuffer(
             static_cast<i32>(currentX),
             static_cast<i32>(currentY),

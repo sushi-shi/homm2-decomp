@@ -314,6 +314,9 @@ typedef enum AdventureSearchConstant {
 
 typedef enum AdventureComboDrawConstant {
     COMBO_GRID_CELLS = 18,
+#if !HOMM2_FIX_BUGS
+    COMBO_CLEAR_BYTES = 256,
+#endif
     COMBO_CLOUD_MARK = 10,
     COMBO_FRAME_LIMIT = 12,
     COMBO_HERO_AREA_LEFT = 5,
@@ -2458,6 +2461,18 @@ inline hero* GetHeroSlot(i32 i) {
     return &gpGame->m_heroRecs[i];
 }
 
+#if !HOMM2_FIX_BUGS
+// The original digs also without a hero. It takes the memory before the first
+// hero for one, and on a map with fewer than 71 towns that looks like a rested
+// hero without artifacts. What such a hero finds is lost.
+static hero* NobodyWhoDigs() {
+    static hero nobody;
+    for (auto& artifact : nobody.m_artifacts)
+        artifact = ARTIFACT_NONE;
+    return &nobody;
+}
+#endif
+
 i32 advManager::ProcessSearch(i32 x, i32 y) {
     SAMPLE2 sample;
     hero* hero;
@@ -2467,9 +2482,14 @@ i32 advManager::ProcessSearch(i32 x, i32 y) {
     bchar special;
 
     sample = NULL;
+#if HOMM2_FIX_BUGS
     if (gpCurPlayer->m_currentHero < 0 || gpCurPlayer->m_currentHero >= GAME_HERO_COUNT)
         return 0;
     hero = GetHeroSlot(gpCurPlayer->m_currentHero);
+#else
+    hero = gpCurPlayer->m_currentHero < 0 || gpCurPlayer->m_currentHero >= GAME_HERO_COUNT
+        ? NobodyWhoDigs() : GetHeroSlot(gpCurPlayer->m_currentHero);
+#endif
 
     if (hero->m_remainingMobility != hero->m_mobility) {
         if (!gbHumanPlayer[giCurPlayer]) {
@@ -3881,7 +3901,14 @@ void advManager::UpdateRadar(i32 updateScreen, b32 partial) {
                                 && m_mapData->GetCell(i - 1, j)->m_triggerType
                                        == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE)))
                             || (i + 1 < MAP_WIDTH && m_mapData->GetCell(i + 1, j)->m_triggerType
-                                   == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE)))) {
+                                   == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE)))
+#if !HOMM2_FIX_BUGS
+                            // Past the end of a row the original reads the next one.
+                            || (i + 1 == MAP_WIDTH && j + 1 < MAP_HEIGHT
+                                && m_mapData->GetCell(0, j + 1)->m_triggerType
+                                       == (MAP_ACTION_TRIGGER(MAP_OBJECT_CASTLE)))
+#endif
+                        ) {
                             setId = TILESET_OBJNTOWN;
                         }
 
@@ -6940,7 +6967,11 @@ b32 advManager::ComboDraw(i32 originX, i32 originY, b32 animate) {
 
     m_previousOriginX = m_mapOriginX;
     m_previousOriginY = m_mapOriginY;
+#if HOMM2_FIX_BUGS
     memset(bComboDraw, 0, sizeof(bComboDraw));
+#else
+    memset(bComboDraw, 0, COMBO_CLEAR_BYTES);
+#endif
     m_comboHeroDrawn = false;
 
     for (drawY = 0; drawY < VIEW_CELL_COUNT; ++drawY) {

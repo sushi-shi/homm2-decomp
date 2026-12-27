@@ -81,9 +81,8 @@ typedef enum ConfigStorageConstant {
     CONFIG_NETWORK_DEFAULT_NAME_SIZE = 0x18
 } ConfigStorageConstant;
 
-// Portable builds can draw the original color cursor without the hardware
-// constraints which made the monochrome system cursor the retail default.
-inline constexpr b32 CONFIG_DEFAULT_COLOR_MOUSE_CURSOR = true;
+// The original starts with the black and white pointer.
+inline constexpr b32 CONFIG_DEFAULT_COLOR_MOUSE_CURSOR = HOMM2_FIX_BUGS != 0;
 
 enum class ConfigConnectionType : i32 {
     CONFIG_CONNECTION_MODEM  = 0,
