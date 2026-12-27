@@ -69,18 +69,12 @@ PROJECT_FILES = (
     ("scripts/homm2/clean/project/flake.nix", "flake.nix"),
     ("scripts/homm2/clean/project/run-game.sh", "run-game.sh"),
 )
-# The classic reading view carries its own README instead of the source tree's,
-# and none of its build files: it is for reading, not building.
-CLASSIC_README = "scripts/homm2/clean/project/classic/README.md"
-CLASSIC_BUILD_ONLY = frozenset((
-    ".gitignore",
-    "build.ninja",
-    "build-en.ninja",
-    "build.py",
-    "flake.lock",
-    "flake.nix",
-    "run-game.sh",
-))
+# The classic view builds like the source tree it is made from, but in Russian
+# only: its text is written out, so it has no catalog, no English build and its
+# own build.py. The Visual Studio solution offers both languages and stays out.
+CLASSIC_PROJECT = REPO / "scripts/homm2/clean/project/classic"
+CLASSIC_REPLACED = frozenset(("README.md", "build.py", "build.ninja", "flake.nix"))
+CLASSIC_OMITTED = frozenset(("build-en.ninja", "locales", "tools", "vs"))
 GENERATED_BRANCHES = frozenset((
     "source-pol-2.0",
     "classic-pol-2.0",
@@ -1205,7 +1199,7 @@ def scoped_enums(
 
 def _replace_template_storage(text: str) -> str:
     pattern = re.compile(
-        r"\bH2(?:Stepped)?EnumStorage\s*<\s*"
+        r"\bH2(?:SteppedEnum|Enum|OpenCode)Storage\s*<\s*"
         r"[A-Za-z_][A-Za-z0-9_]*\s*,\s*"
         r"([A-Za-z_][A-Za-z0-9_]*)\s*>"
     )
@@ -1250,6 +1244,31 @@ def _classic_ints(text: str) -> str:
     text = text[:start] + text[end:]
     text = text.replace("#include <type_traits>\n", "")
     return tidy(text).rstrip("\n") + "\n"
+
+
+# A strict-only class of the matching tree has no enum the rules below could turn
+# into integers, so the classic view takes the integer side of its `#if`:
+# the file and how the strict side starts.
+CLASSIC_INTEGER_SIDES = {"include/SOURCE/kbTypes.h": "class MapTriggerCode {"}
+
+
+def _integer_side(text: str, relative: str) -> str:
+    """`text`, a source-tree file, with the matching tree's integer side in place
+    of the strict class CLASSIC_INTEGER_SIDES names."""
+    opening = CLASSIC_INTEGER_SIDES.get(relative)
+    if opening is None:
+        return text
+    matching = (REPO / relative).read_text()
+    _, found, block = matching.partition(f"#if {STRICT_MACRO}\n{opening}")
+    strict, middle, rest = block.partition("\n#else\n")
+    integer, end, _ = rest.partition("\n#endif")
+    if not (found and middle and end) or "\n#if" in strict + integer:
+        raise SystemExit(f"[clean] {relative}: no plain strict and integer sides at {opening!r}")
+    strict = clean(opening + strict, relative).strip("\n")
+    if text.count(strict) != 1:
+        raise SystemExit(f"[clean] {relative}: the source tree is not made from this checkout "
+                         f"({opening!r} differs)")
+    return text.replace(strict, clean(integer, relative).strip("\n"))
 
 
 def _drop_classic_domain_operators(text: str, domains: set[str]) -> str:
@@ -1344,6 +1363,7 @@ def classicize(
     if relative == "include/Domains.h":
         return _classic_ints(text)
 
+    text = _integer_side(text, relative)
     for name, storage in sorted(domains.items(), key=lambda item: -len(item[0])):
         opening = re.compile(
             rf"^([ \t]*)enum class {re.escape(name)}"
@@ -1364,7 +1384,7 @@ def classicize(
             text,
         )
         text = re.sub(
-            rf"^[ \t]*ENABLE_ENUM_(?:FLAGS|STEPS)"
+            rf"^[ \t]*ENABLE_ENUM_(?:FLAGS|STEPS|INDEX_OFFSETS)"
             rf"\(\s*{re.escape(name)}\s*\)\s*$",
             "",
             text,
@@ -1372,6 +1392,7 @@ def classicize(
         )
 
     text = _replace_template_storage(text)
+    text = text.replace(").value()", ")")  # H2_ENUM_RAW: a field is its own storage
     text = _replace_enum_index(text)
     text = _drop_classic_domain_operators(text, set(domains))
     text = _demote_scoped_enums(
@@ -1566,11 +1587,23 @@ def program_defines(image: str) -> list[str]:
     return ["-D" + flag.removeprefix("/D") for flag in image_defines(image)]
 
 
+# With integer enums the original's sums of two enums, or of an enum and a
+# double, are plain to the compiler, and so are two locals that it only writes.
+CLASSIC_WARNINGS = (
+    "-Wno-deprecated-enum-enum-conversion",
+    "-Wno-deprecated-enum-float-conversion",
+    "-Wno-error=unused-but-set-variable",
+)
+
+
 def write_ninja(out_root: Path, locale: str = 'ru') -> None:
+    """The build graph of a source tree with a catalog, or of a classic tree
+    with its text written out. Both compile copies that build.py prepares."""
     sources = program_sources(out_root)
-    localized = (out_root / 'locales/messages.def').is_file()
+    catalog = (["tools/catalog.py", "locales/messages.def", "locales/ru.po"]
+               if (out_root / 'locales/messages.def').is_file() else [])
     include_flags = [
-        f"-Ibuild/{locale}/localized/include" if localized else "-Iinclude",
+        f"-Ibuild/{locale}/localized/include",
         "-Ivendor/audiere-1.9.2",
         "-Ivendor/miles-3.6",
         "-Ivendor/smacker-3.0g",
@@ -1600,6 +1633,7 @@ def write_ninja(out_root: Path, locale: str = 'ru') -> None:
         "-Wno-error=format-security",
         "-Werror=enum-conversion",
         "-Werror=narrowing",
+        *([] if catalog else CLASSIC_WARNINGS),
         "-D_X86_",
         "-DWIN32",
         "-D_WINDOWS",
@@ -1609,7 +1643,7 @@ def write_ninja(out_root: Path, locale: str = 'ru') -> None:
     ]
     lines = [
         "ninja_required_version = 1.10",
-        f"builddir = build/{locale}" if localized else "builddir = build",
+        f"builddir = build/{locale}",
         "cxx = clang++",
         "dlltool = llvm-dlltool",
         "windres = llvm-windres",
@@ -1642,20 +1676,19 @@ def write_ninja(out_root: Path, locale: str = 'ru') -> None:
         "  description = LINK $out",
         "",
     ]
-    if localized:
-        inputs = sorted(path.relative_to(out_root).as_posix()
-                        for directory in ('src', 'include')
-                        for path in (out_root / directory).rglob('*')
-                        if path.suffix in ('.cpp', '.h'))
-        outputs = [f'build/{locale}/localized/{path}' for path in inputs]
-        lines += [
-            'rule localize',
-            f'  command = python3 build.py --prepare --{locale}',
-            '  restat = 1',
-            f'  description = LOCALIZE {locale}',
-            'build ' + ' '.join(outputs) + ': localize ' + ' '.join(inputs)
-            + ' | build.py tools/catalog.py locales/messages.def locales/ru.po',
-        ]
+    inputs = sorted(path.relative_to(out_root).as_posix()
+                    for directory in ('src', 'include')
+                    for path in (out_root / directory).rglob('*')
+                    if path.suffix in ('.cpp', '.h'))
+    outputs = [f'build/{locale}/localized/{path}' for path in inputs]
+    lines += [
+        'rule localize',
+        f'  command = python3 build.py --prepare --{locale}',
+        '  restat = 1',
+        f'  description = LOCALIZE {locale}',
+        'build ' + ' '.join(outputs) + ': localize ' + ' '.join(inputs)
+        + ' | ' + ' '.join(['build.py', *catalog]),
+    ]
     objects: dict[str, list[str]] = {}
     for image, _executable, resources in PROGRAMS:
         directory = "$builddir/obj" if image == "game" else f"$builddir/{image}/obj"
@@ -1666,8 +1699,7 @@ def write_ninja(out_root: Path, locale: str = 'ru') -> None:
         for relative in sources[image]:
             name = relative.removeprefix("src/").removesuffix(".cpp").replace("/", "_")
             obj = f"{directory}/{name}.o"
-            compiler_source = f'build/{locale}/localized/{relative}' if localized else relative
-            lines.append(f"build {obj}: cxx {compiler_source}")
+            lines.append(f"build {obj}: cxx build/{locale}/localized/{relative}")
             if defines:
                 lines.append(f"  defines = {defines}")
             objects[image].append(obj)
@@ -1701,7 +1733,7 @@ def write_ninja(out_root: Path, locale: str = 'ru') -> None:
         "default game",
         "",
     ]
-    filename = 'build-en.ninja' if localized and locale == 'en' else 'build.ninja'
+    filename = 'build-en.ninja' if locale == 'en' else 'build.ninja'
     (out_root / filename).write_text("\n".join(lines))
 
 
@@ -1923,6 +1955,20 @@ def verify_utf8_russian_tree(out_root: Path) -> tuple[int, int]:
     return cyrillic, source_files
 
 
+def write_classic_project(source_root: Path, out_root: Path) -> None:
+    """The files a classic tree builds with, from those of its source tree."""
+    for name in ("README.md", "build.py"):
+        shutil.copyfile(CLASSIC_PROJECT / name, out_root / name)
+    (out_root / "build.py").chmod(0o755)
+    flake, dropped = re.subn(r"^ *[a-z]+-en = programFor .*\n", "",
+                             (source_root / "flake.nix").read_text(), flags=re.MULTILINE)
+    if dropped != len(PROGRAMS) + 1:
+        raise SystemExit(f"[clean] flake.nix: expected an English package for each program "
+                         f"and for all, found {dropped}")
+    (out_root / "flake.nix").write_text(flake)
+    write_ninja(out_root)
+
+
 def generate_classic(
     source_root: Path,
     out_root: Path,
@@ -1960,9 +2006,8 @@ def generate_classic(
                if readable_russian and (source_root / 'locales/messages.def').is_file()
                else None)
     for relative in tracked:
-        if relative.parts[0] == "vs" or relative.as_posix() in CLASSIC_BUILD_ONLY or (
-                catalog and relative.parts[0] in ('locales', 'tools')):
-            continue  # Classic is a terminal reading view, with no build.
+        if relative.parts[0] in CLASSIC_OMITTED | CLASSIC_REPLACED:
+            continue
         source = source_root / relative
         if not source.is_file():
             continue
@@ -1990,7 +2035,7 @@ def generate_classic(
         else:
             shutil.copyfile(source, target)
             target.chmod(source.stat().st_mode)
-    shutil.copyfile(REPO / CLASSIC_README, out_root / "README.md")
+    write_classic_project(source_root, out_root)
 
     if readable_russian:
         if materialized == 0:
