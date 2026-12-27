@@ -467,10 +467,10 @@ void SetGameDefaults(void) {
             gConfig.gfx[i].height = LOGICAL_SCREEN_HEIGHT;
         }
     }
-    gConfig.showCombatGrid = 1;
-    gConfig.showCombatMouseHex = 1;
-    gConfig.combatShadeLevel = 1;
-    gConfig.combatArmyInfoLevel = 2;
+    gConfig.showCombatGrid = 0;
+    gConfig.showCombatMouseHex = 0;
+    gConfig.combatShadeLevel = 0;
+    gConfig.combatArmyInfoLevel = 0;
     gConfig.evilInterfaceUsage = 0;
     gConfig.useOpera = CONFIG_OPERA_ENABLED;
     gConfig.quickCombatLevel = 0;

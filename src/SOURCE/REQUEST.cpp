@@ -226,6 +226,7 @@ fileRequester::fileRequester(
 ) {
     utf8::Copy(m_filePattern, sizeof(m_filePattern), pattern);
     utf8::Copy(m_directory, sizeof(m_directory), directory);
+    m_filename[0] = 0;
     m_selectedIndex = FILE_REQUESTER_SELECTION_NONE;
     m_fileCount = 0;
     m_topIndex = 0;
