@@ -1,18 +1,86 @@
 # homm2-decomp
 
-> **The decompilation is complete.** Every function and data byte of both
-> programs matches, and `HMM2PL.exe` and `EDT2PL.exe` rebuild byte-identical to
-> retail.
+This repository reconstructs the C++ source of Heroes of Might and Magic II
+Gold 2.1 from the released Windows programs, in the version that Buka published
+in Russia in 2003. Built with the original compiler, the game and the scenario
+editor are identical to the originals, byte for byte. The text is kept in a
+catalog, in Russian and in English.
 
-C++ reconstruction of **Heroes of Might and Magic II Gold 2.1 — Buka 2003**
-(`HMM2PL.exe` and the scenario editor `EDT2PL.exe`), built with the original
-Visual C++ 6.0 SP5 toolchain under Wine. Text lives in a catalog (English and
-Russian). Retail bytes are authoritative. Supply your own executables and game
-assets.
+This branch, `decomp-gold-2.1-buka`, is where that work happens. It has the
+source with the original addresses, the evidence behind it and the tools that
+compare it with the originals.
 
 **To play the game on Linux, Windows or in the browser, use
-[`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world).** It
-needs only an installed Heroes II Gold or Price of Loyalty.
+[`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world). To read or build the source, use
+[`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka).**
+
+You need your own copies of the original programs. The repository contains no
+game files.
+
+## Branches
+
+| Branch | Contents |
+| --- | --- |
+| `decomp-gold-2.1-buka` | The reconstruction, its evidence and tools |
+| [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka) | The same source without the tools, generated from this branch |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | Large refactors and the port to Linux, Windows and the browser |
+| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist) | The mod Project Ironfist on that port |
+| [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist) | The first port of Project Ironfist, kept as it was |
+| [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka) | The generated source with plain integer enums and its text written out in Russian |
+| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0) | The reconstruction of The Price of Loyalty 2.0 from 1997 |
+| [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0), [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0) | The sources generated from it |
+
+The first five are merged in that order, so a fix made here reaches the
+others. [How changes move between branches](docs/tooling/ripple.md)
+
+## Getting started
+
+You need [Nix](https://nixos.org/download) with flakes enabled and the two
+programs of Buka's release:
+
+| Option | File |
+| --- | --- |
+| `--exe` | `HMM2PL.exe`, the game |
+| `--editor-exe` | `EDT2PL.exe`, the scenario editor. You can leave it out and work on the game alone. |
+
+```sh
+nix develop .#build
+gh auth login        # for the compiler download
+homm2 init --exe /path/to/HMM2PL.exe --editor-exe /path/to/EDT2PL.exe
+```
+
+Then build both programs and compare them with yours:
+
+```sh
+homm2 build          # compile, link and score
+homm2 build verify   # the same, and every check
+```
+
+`homm2 build verify` stops unless both linked programs are identical to the
+originals. Everything these commands write is in `build/`, which Git ignores,
+except for the scores below.
+
+`homm2 play --game /path/to/installed/game` runs the rebuilt game under Wine.
+[More about that](docs/play.md)
+
+## Working on a function
+
+Most functions have a claim such as `VA(0x00498790, 0x67)` with the address and
+the size of the original. The commands take the address without the base
+`0x00400000`. To compare a function with the original, look at what is known
+about it, change the source and rebuild its file:
+
+```sh
+homm2 sema rva 0x00098790                   # its name, its place in the source and its score
+homm2 sema disasm 0x00098790                # the original machine code
+homm2 sema disasm 0x00098790 --diff --lite  # what differs from ours
+homm2 match SOURCE/SPELLS                   # compile src/SOURCE/SPELLS.cpp and score it
+```
+
+`homm2 verify status` prints the scores. The full method is in
+[docs/workflow.md](docs/workflow.md), and the rules are in
+[AGENTS.md](AGENTS.md).
 
 <!-- match-score:start -->
 ## Match status
@@ -42,74 +110,35 @@ _CUR / MAX: 1,727 / 1,727 exact &middot; 100.00% / 100.00% fuzzy (defined in [do
 | `SOURCE` |     3 |   70 / 70 (100.0%) | 100.0% |
 <!-- match-score:end -->
 
-## Branches
-
-```text
-decomp-gold-2.1-buka (you are here)
-    | export
-    v
-source-gold-2.1-buka
-    | merge
-    v
-engine-gold-2.1-buka
-    | merge
-    v
-new-world
-    | merge
-    v
-new-world-ironfist
-```
-
-| Branch | Contents |
-| --- | --- |
-| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) | The reconstruction of the Gold 2.1 (Buka) game and scenario editor, byte-identical, with its evidence and tools |
-| [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) | The same source without the tools, in English and Russian. Generated from the branch above. |
-| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka#branches) | Small C++ improvements. The game plays the same, and saves and maps stay compatible. |
-| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world#branches) | Large refactors and the native port: Linux, Windows and the browser |
-| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist#branches) | Project Ironfist on the native port |
-| [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) | The first port of Project Ironfist, replaced by the branch above |
-| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches), [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) | The reconstruction of Price of Loyalty 2.0 (1997) and the source generated from it |
-| [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches), [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) | Copies of the two sources for reading, with plain integer enums. The Gold one has its text in Russian. |
-
-A change starts on the branch that owns it and reaches the ones below it in
-this order. [How changes move between branches](docs/tooling/ripple.md)
-
-## Quickstart
-
-With Nix flakes enabled, run from the repository root. `homm2 build` compiles
-and links both programs; `homm2 build verify` checks every gate, including the
-byte-for-byte comparison of both linked executables with retail:
-
-```sh
-nix develop .#build
-homm2 init --exe /path/to/HMM2PL.exe
-homm2 toolchain install
-homm2 build
-homm2 build verify
-homm2 match SOURCE/KB
-homm2 verify status
-homm2 play --game /path/to/installed/game   # optional: run the rebuilt game
-```
-
-The editor is supplied with `init --editor-exe /path/to/EDT2PL.exe`. Retail
-inputs, the toolchain, Wine state and generated reports stay in ignored
-`build/`.
-
-## Versions
-
-The [version lineage](docs/versions/README.md) runs Price of Loyalty 2.0
-(`decomp-pol-2.0`) → Gold 2.1 → Buka; what Gold 2.1 and Buka changed is in
-[PoL 2.0 → Buka changes](docs/versions/gold-2.1-buka.md).
-
 ## Documentation
 
-- [Matching tooling](docs/tooling.md), [command map](docs/tooling-map.md) and
-  [repository workflow](docs/workflow.md)
-- [Other builds](docs/builds.md) and [playing the build](docs/play.md)
-- [Documentation index](docs/README.md); contributor rules and verification
-  commands are in [AGENTS.md](AGENTS.md)
+- [All pages](docs/README.md)
+- [Commands of `homm2`](docs/tooling-map.md)
+- [What changed since The Price of Loyalty 2.0](docs/versions/gold-2.1-buka.md)
+- [The scenario editor](docs/editor.md)
+- [How the text is translated](docs/localization.md)
+- [What the compiler does with a piece of source](docs/patterns/INDEX.md)
+
+## Pinned executables
+
+The tools accept only these versions and check size and SHA-256, which are in
+[config/retail/targets.json](config/retail/targets.json).
+
+| File | Version | Compiler |
+| --- | --- | --- |
+| `HMM2PL.exe` | Gold 2.1, Russian, Buka, 2003 | Visual C++ 6.0 SP5, mostly unoptimized |
+| `EDT2PL.exe` | The scenario editor of the same release | Visual C++ 6.0 SP5, mostly unoptimized |
+
+The Price of Loyalty 2.0 was built with Visual C++ 4.2 and has its own tools, on
+[`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0).
 
 ## License
 
-Project-authored source and tooling use [CC0 1.0](LICENSE). Dependencies retain
-their own terms; retail inputs, compiler binaries and game assets are excluded.
+The project's own source and tools are [CC0 1.0](LICENSE). Files with their
+own notices, such as those in `vendor/`, keep their terms. The original
+programs, the compilers and the game's data are not covered.
+
+## Thanks
+
+Most names of functions come from The Price of Loyalty 2.0, which was released
+with a list of them inside the program.

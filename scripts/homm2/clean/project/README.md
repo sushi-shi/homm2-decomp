@@ -1,140 +1,115 @@
-# Heroes of Might and Magic II — Gold 2.1 (Buka) source
+# Heroes of Might and Magic II Gold
 
-C++ source for the Buka release of Heroes of Might and Magic II Gold 2.1
-(`HMM2PL.exe`, Windows) and its scenario editor (`EDT2PL.exe`), built as
-32-bit Windows programs with Clang and MinGW. The text lives in a catalog:
-`locales/messages.def` (English) and `locales/ru.po` (the retail Russian).
-Building selects one of them.
+The C++ source of Heroes II Gold 2.1 for Windows, in the version that Buka
+published in Russia in 2003, with its scenario editor. It was reconstructed from
+the released programs. With the original compiler, the
+[reconstruction](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka) is identical to them, byte for byte.
+This version of it has real types for the original's numbers and builds with
+Clang, in Russian or in English.
 
-## Branches
+You need your own copy of Buka's release for the maps, graphics and sound. To
+play with another release, use [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world).
 
-```text
-decomp-gold-2.1-buka
-    | export
-    v
-source-gold-2.1-buka
-    | merge
-    v
-engine-gold-2.1-buka
-    | merge
-    v
-new-world
-    | merge
-    v
-new-world-ironfist
-```
+This branch is generated. To change something, see
+[Contributing](#contributing).
 
-| Branch | Contents |
+## Reading the source
+
+| Folder | Contents |
 | --- | --- |
-| [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka#branches) | The reconstruction of the Gold 2.1 (Buka) game and scenario editor, byte-identical, with its evidence and tools |
-| [`source-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/source-gold-2.1-buka#branches) | The same source without the tools, in English and Russian. Generated from the branch above. |
-| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka#branches) | Small C++ improvements. The game plays the same, and saves and maps stay compatible. |
-| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world#branches) | Large refactors and the native port: Linux, Windows and the browser |
-| [`new-world-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/new-world-ironfist#branches) | Project Ironfist on the native port |
-| [`source-ironfist`](https://github.com/sushi-shi/homm2-decomp/tree/source-ironfist#branches) | The first port of Project Ironfist, replaced by the branch above |
-| [`decomp-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-pol-2.0#branches), [`source-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0#branches) | The reconstruction of Price of Loyalty 2.0 (1997) and the source generated from it |
-| [`classic-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/classic-gold-2.1-buka#branches), [`classic-pol-2.0`](https://github.com/sushi-shi/homm2-decomp/tree/classic-pol-2.0#branches) | Copies of the two sources for reading, with plain integer enums. The Gold one has its text in Russian. |
+| [src/SOURCE](src/SOURCE) | The game: adventure map, towns, combat, computer players, campaigns, network play |
+| [src/BASE](src/BASE) | The library under it: windows, sprites, fonts, archives, sound, mouse and keyboard |
+| [src/EDITOR](src/EDITOR) | The scenario editor |
+| [include](include) | Headers, in the same three folders |
+| [locales](locales) | The text: [English](locales/messages.def) and [Russian](locales/ru.po) |
+| [vendor](vendor) | Headers of the sound and movie libraries |
+| [imports](imports) | The names that their DLLs export |
 
-A change starts on the branch that owns it and reaches the ones below it in
-this order. [How changes move between branches](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/tooling/ripple.md)
+The names of most functions are the original ones. Most names of members,
+parameters, local variables and files are not known, so they are ours.
 
-## Build and play
+In the source, a text is an ID such as `localization::Tr("resource.gold.insufficient")`.
+The build puts the words of the chosen language there.
 
-On x86-64 Linux with Nix flakes enabled, from this directory, with your copy of
-the Buka game (an installed game folder with its original `DATA`, `MAPS`, music
-and video files):
-
-```sh
-nix build                  # Russian (default)
-nix build .#game-en        # English instead
-cp result/HMM2PL.exe result/run-game.sh /path/to/buka-installation/
-cd /path/to/buka-installation
-./run-game.sh
-```
-
-`nix build` builds `result/HMM2PL.exe`; `run-game.sh` runs it under Wine with a
-prefix in `.wineprefix` beside the game (`HOMM2_WINEPREFIX` chooses another).
-No retail assets are stored in this repository.
-
-## Scenario editor
-
-```sh
-nix build .#editor         # Russian (default)
-nix build .#editor-en      # English instead
-cp result/EDT2PL.exe result/run-game.sh /path/to/buka-installation/
-cd /path/to/buka-installation
-./run-game.sh --editor
-```
-
-`nix build .#editor` builds `result/EDT2PL.exe` (`.#all` builds both
-programs), and `run-game.sh --editor` runs it with the same Wine prefix, CD
-drive and registry key as the game. The editor needs the same installation:
-it opens `DATA/HEROES2.AGG` and `DATA/HEROES2X.AGG` from the game folder,
-checks for the CD as the game does, reads the game's registry key and loads
-and saves maps in the game's `MAPS` folder. It takes the same options as the
-game's runner.
-
-## Visual Studio
-
-Open [vs/Heroes2.sln](vs/Heroes2.sln) in Visual Studio 2022 or newer
-with **Desktop development with C++** installed. The Makefile projects run
-the Windows build in the default x86-64 WSL 2 distribution. Install Nix
-with flakes enabled there and check that `bash -lc "nix --version"` works.
-Keep LF line endings when cloning on Windows (`git -c core.autocrlf=false clone ...`).
-
-Select **en** or **ru** (Win32). Build the game or scenario editor
-individually, or build the solution for both. Clang and MinGW write
-`HMM2PL.exe` and `EDT2PL.exe` in `build/<language>/`.
-Edit the original `src/` and `include/` files in Solution Explorer. The build
-regenerates localized copies. See the run instructions above for game data
-and runtime dependencies.
+- [What changed since The Price of Loyalty 2.0](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/versions/gold-2.1-buka.md)
+- [The scenario editor](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/editor.md)
+- [The format of the sprites](https://github.com/sushi-shi/homm2-decomp/blob/decomp-gold-2.1-buka/docs/icon-format.md)
 
 ## Build
 
-On x86-64 Linux with Nix flakes enabled, from this directory:
+On Linux with [Nix](https://nixos.org/download):
+
+| Command | Result |
+| --- | --- |
+| `nix build .#all` | Both programs in Russian |
+| `nix build .#all-en` | Both programs in English |
+| `nix build` | The game in Russian. `.#game-en` is the English one. |
+| `nix build .#editor` | The scenario editor in Russian. `.#editor-en` is the English one. |
+
+The programs, `HMM2PL.exe` and `EDT2PL.exe`, are in `result`. They do not have
+the original icon. The language is only that of the program's own text: maps,
+pictures and movies stay as they are in your game.
+
+If Nix says that `nix-command` or `flakes` is disabled, add
+`--extra-experimental-features 'nix-command flakes'` after `nix`.
+
+## Run
+
+Copy the programs and `run-game.sh` to your installed game, the folder with
+`DATA`, `MAPS` and the DLLs, and start one of them there:
 
 ```sh
-nix develop -c python3 build.py --ru                   # Russian (default)
-nix develop -c python3 build.py --en                   # English
-nix develop -c python3 build.py --target editor        # the scenario editor
-nix develop -c python3 build.py --en --target all      # both programs
+cp result/HMM2PL.exe result/EDT2PL.exe result/run-game.sh /path/to/installed/game/
+cd /path/to/installed/game
+./run-game.sh            # the game
+./run-game.sh --editor   # the scenario editor
 ```
 
-This writes `build/ru/HMM2PL.exe` or `build/en/HMM2PL.exe`, each locale with its
-own objects, and with `--target editor` (or `all`) `build/<locale>/EDT2PL.exe`.
-The flake supplies Clang, LLD, LLVM's dlltool and resource compiler, Ninja and
-a 32-bit MinGW toolchain. `-j N` and `-v` select parallel jobs and verbose
-commands; Ninja directly also works (`ninja game`, `ninja editor` or
-`ninja all`, with `-f build-en.ninja` for English). The editor reuses the
-game's `BASE` sources and its `kbwin`, `REQUEST` and `wingraph` sources,
-compiled a second time with `HOMM2_EDITOR` defined; `src/EDITOR/` holds the
-editor's own units. `src/SOURCE/HMM2PL.rc` and `src/EDITOR/EDT2PL.rc` hold
-each program's menus, About box and version resources (in Russian, as retail,
-for both languages). Neither program includes the retail icon.
+`run-game.sh` needs Wine. It makes the folder `.wineprefix` beside the game and
+writes there what the installer of the original puts in the registry. The
+original looks for its CD, so the game folder also becomes the CD drive. Set
+`HOMM2_WINEPREFIX` to use another folder.
 
-The source keeps every piece of game text as `localization::Tr("semantic.id")`.
-The build resolves each ID to the selected language as literal Windows-1251
-bytes in a copy of the sources under `build/<locale>/localized/`; nothing is
-looked up at run time. Edit the IDs and catalogs, not the copies. English
-selects source text only; the game's data files stay as installed.
+## Build without Nix
 
-`nix build` and `run-game.sh` run the results with your game data; see
-[Build and play](#build-and-play) and [Scenario editor](#scenario-editor).
+You need Python 3, Ninja, Clang with C++20, LLD, the LLVM tools `llvm-dlltool`
+and `llvm-windres`, and a 32-bit MinGW toolchain. `nix develop` opens a shell
+that has all of this.
+
+```sh
+python3 build.py                     # the game, in Russian
+python3 build.py --en                # in English
+python3 build.py --target editor     # the scenario editor
+python3 build.py --en --target all   # both programs
+```
+
+The programs are written to `build/ru` or `build/en`. `-j N` limits the number
+of parallel jobs, and `-v` shows the commands.
+
+### Visual Studio
+
+Open [vs/Heroes2.sln](vs/Heroes2.sln) in Visual Studio 2022 or newer with
+**Desktop development with C++**. Choose **ru** or **en** and build the game,
+the editor or both. The solution runs the build above in WSL 2, so install Nix
+with flakes in your default x86-64 distribution and check that
+`bash -lc "nix --version"` works there. Clone with LF line endings:
+
+```sh
+git -c core.autocrlf=false clone --branch source-gold-2.1-buka https://github.com/sushi-shi/homm2-decomp
+```
 
 ## Contributing
 
-This branch is generated, and the next export overwrites a change made here.
-Choose the branch that fits:
+Changes made here are overwritten by the next export. Choose the branch
+that fits:
 
 | Branch | What to send there |
 | --- | --- |
 | [`decomp-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/decomp-gold-2.1-buka) | Corrections to this source, its names and its texts |
-| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements. The game plays the same, and saves and maps stay compatible. |
-| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | Large refactors and ports to other systems |
+| [`engine-gold-2.1-buka`](https://github.com/sushi-shi/homm2-decomp/tree/engine-gold-2.1-buka) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`new-world`](https://github.com/sushi-shi/homm2-decomp/tree/new-world) | Large refactors and the port to Linux, Windows and the browser |
 
-## License
+Each branch is merged into the next: decomp, this one, engine, new-world.
 
-Original project contributions are dedicated to the public domain under
-[CC0 1.0](LICENSE), to the extent of the contributors' rights. This does not
-grant rights to New World Computing's or Buka's game or to the Microsoft, RAD
-Game Tools or other third-party material it uses. Game assets are not included.
+An older version of the game is on branches of its own:
+[The Price of Loyalty 2.0](https://github.com/sushi-shi/homm2-decomp/tree/source-pol-2.0) from 1997.

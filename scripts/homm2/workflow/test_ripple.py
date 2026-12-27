@@ -155,7 +155,6 @@ class Repo(unittest.TestCase):
         made_from = Path(options.get("--classic-from", tools))
         (out / "src").mkdir(parents=True)
         (out / clean_source.GENERATED_MARKER).write_text(clean_source.GENERATED_MARKER_CONTENT)
-        (out / "README.md").write_text(f"```text\n{branch}\n```\n")
         (out / "src/a.cpp").write_text(git(made_from, "show", "HEAD:src/a.cpp") + "\n")
         with contextlib.redirect_stdout(io.StringIO()):
             clean_source.publish(out, branch, source_root=made_from,
